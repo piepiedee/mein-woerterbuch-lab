@@ -10,11 +10,12 @@
 ---
 
 ## 2. Current Folder Tree & File Roles
-`<script>` load order in `index.html` is strictly: **`app.js` → `garden_art.js` → `garden.js` → `grammar.js` → `lesen_pack.js`**
+`<script>` load order in `index.html` is strictly: **`icons.js` → `app.js` → `garden_art.js` → `garden.js` → `grammar.js` → `lesen_pack.js`**
 
 ```text
 D:\d_other\mein-woerterbuch\
 ├── index.html             # App shell, compact top bar, 4-tab floating bottom nav, Lesen 3D Pack Carousel + Ceremony + Museum timeline markup, filter docks, and pop-up modals.
+├── icons.js               # Single source of truth for all app icons: `ICONS.<name>` map (85 entries). Never hardcode an emoji icon in another file — reference `ICONS.xxx` instead.
 ├── app.css                # 4 stationery themes (forest, cafe, sakura, night + auto), compact header/1-line target bar, expandable Lesen toolbar, 3D pack/card/museum-timeline styles, and --kb-lift search positioning.
 ├── app.js                 # Core Dictionary (6-tier search + EN/ZH + visualViewport keyboard pinning), Lesen Pack Carousel/Ceremony/Swipe Mode + Auto-Play persistence + Echo-Studio, iOS AudioContext recovery, Global Podcast, Option-B multi-select filters, verb cross-linker, and window.WB bridge.
 ├── lesen_pack.js          # Self-contained 3D WebGL pillow booster-pack engine (window.LesenPack): ray-traced Earth on Alle pack, seal-vs-body gesture split (drag seal to tear / swipe body to switch packs), tall header-reaching light rays, burst particles, and self-healing Web Audio tear SFX.
@@ -97,3 +98,17 @@ D:\d_other\mein-woerterbuch\
 ## 6. Milestone Stamp
 - **Latest Commit Title**: `feat(v7.6): add swipeable 3D pack carousel, museum card timeline, expandable Lesen toolbar, and iOS audio/keyboard fixes`
 - **Summary**: Completed `v7.6` with full-size swipeable 3D Pack Carousel + tall seal-open light beams, 3-column Museum SRS timeline strip on cards, Pack Auto-Play All Cards (`▶️`), expandable Lesen toolbar (`▶️ | 🎁 | 0/0 | ➡️` + `⚡` default ON + `🙈` exclude known), 1-row daily target bar, long-word auto-shrink, `visualViewport` keyboard-pinned search bar, and iOS Safari `AudioContext` `"interrupted"` recovery across app/Garden/pack SFX.
+
+---
+
+## 7. Icons.js Pass 1 — Status (Lab branch, Dec 2026)
+- **Done**: `icons.js` created with 85 icon entries (single source of truth). `<script src="./icons.js">` added to `index.html` before `app.js`. **205 standalone-quoted emoji replacements** migrated to `ICONS.xxx` across 5 files: app.js (66), garden.js (66), grammar.js (39), garden_art.js (28), lesen_pack.js (6). `node --check` passed on all files; server + preview verified.
+- **Migration rules used**: only standalone quoted strings migrated (e.g. `ico: "🌱"` → `ico: ICONS.seed`); embedded decorations inside longer text (e.g. `"+2 ❤️ Herzen"`) and comments left as-is; `⏸`/`⏸️` unified to `ICONS.pause` (with VS16).
+- **Pass 2 (deferred)**: template literals like `` `📢 ${msg}` `` and `app.css` pseudo-element emojis (11 distinct, decorative) stay hardcoded for now.
+- **AGENTS.md privacy**: now gitignored + untracked (commit `33f33a4`) — stays local-only, never pushed to the public repo.
+
+## 8. 💡 Rock's Suggestions
+- **Pass 2 icons**: migrate template-literal emojis once a stable pattern is agreed (low risk, mechanical).
+- **File splitting**: extract shared helpers (e.g. toast/notify, storage wrapper) into a `shared.js` only when duplication actually hurts — icons.js proved the pattern works.
+- **Periodic audit**: repeat the design-logic audit after each milestone batch; keep findings in this section so nothing is forgotten.
+- **Preview discipline**: keep using `preview.html` phone frame + in-app browser for every visual check (rules 5–7).
