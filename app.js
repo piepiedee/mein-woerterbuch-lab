@@ -3825,11 +3825,20 @@ function syncPracticeToggles() {
 }
 
 if (practiceToolsExpandBtn && practiceToolsMore && practiceToolsBar) {
-  practiceToolsExpandBtn.addEventListener("click", () => {
+  practiceToolsExpandBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     playSfx("tap");
     const open = practiceToolsMore.classList.toggle("hidden") === false;
     practiceToolsBar.classList.toggle("expanded", open);
     practiceToolsExpandBtn.textContent = open ? "⬅️" : "➡️";
+  });
+  // Collapse the extra tools when clicking anywhere outside the toolbar (like the filter dock)
+  document.addEventListener("click", (e) => {
+    if (practiceToolsMore.classList.contains("hidden")) return;
+    if (practiceToolsBar.contains(e.target)) return;
+    practiceToolsMore.classList.add("hidden");
+    practiceToolsBar.classList.remove("expanded");
+    practiceToolsExpandBtn.textContent = "➡️";
   });
 }
 

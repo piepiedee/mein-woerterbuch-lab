@@ -2497,6 +2497,52 @@
   }
   closeGameModalBtn.addEventListener("click", () => { window.WB.playSfx("tap"); closeGameModal(); });
 
+  // --- Corner action group: 🔊 Wort · 💬 Satz · ➡️ Next pinned to the popup's bottom corner ---
+  function cornerGroupHtml(item, nextHtml = "") {
+    const wBtn = `<button type="button" class="audio-btn primary ico-only corner-play-w" aria-label="Wort hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>🔊</span></button>`;
+    const exBtn = item && item.ex ? `<button type="button" class="audio-btn ico-only corner-play-ex" aria-label="Satz hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>` : "";
+    return `<div class="game-corner-group">${wBtn}${exBtn}${nextHtml}</div>`;
+  }
+  function bindCornerGroup(rootEl, item, onNext) {
+    const w = rootEl.querySelector(".corner-play-w");
+    if (w) w.addEventListener("click", () => window.WB.playAudioFile(item.aw, item.w, w));
+    const ex = rootEl.querySelector(".corner-play-ex");
+    if (ex) ex.addEventListener("click", () => window.WB.playAudioFile(item.aex, item.ex, ex));
+    const nx = rootEl.querySelector(".corner-next");
+    if (nx && onNext) nx.addEventListener("click", onNext);
+  }
+  function addCornerNext(label, onNext) {
+    const grp = gameModalBody.querySelector(".game-corner-group");
+    if (!grp) return;
+    grp.insertAdjacentHTML("beforeend", `<button type="button" class="next-q-btn corner-next" style="width:auto;margin-top:0;padding:10px 16px;">${label}</button>`);
+    const nx = grp.querySelector(".corner-next");
+    if (nx) nx.addEventListener("click", onNext);
+  }
+  // Broadcast-ticker: slowly scroll quiz option text that is longer than its 2×2 cell
+  function initOptionTickers(rootEl) {
+    rootEl.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
+      const txt = btn.querySelector(".opt-text");
+      if (!txt) return;
+      btn.classList.remove("ticking");
+      txt.style.removeProperty("--tick-shift");
+      txt.style.removeProperty("--tick-dur");
+    });
+    requestAnimationFrame(() => {
+      rootEl.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
+        const txt = btn.querySelector(".opt-text");
+        if (!txt) return;
+        const avail = btn.clientWidth - 28; // left+right padding
+        const overflow = txt.scrollWidth - avail;
+        if (overflow > 6) {
+          const shift = Math.min(overflow + 10, 260);
+          txt.style.setProperty("--tick-shift", `-${shift}px`);
+          txt.style.setProperty("--tick-dur", `${(4.5 + shift / 45).toFixed(1)}s`);
+          btn.classList.add("ticking");
+        }
+      });
+    });
+  }
+
   function setModalHeader(title, idx, total, combo) {
     gameModalTitle.textContent = title;
     gameModalProg.textContent = `${Math.min(idx + 1, total)}/${total}`;
@@ -2593,20 +2639,18 @@
       gameModalBody.innerHTML = `
         <div class="quiz-prompt-box">
           <div class="cloze-sentence" id="clozeSent">${q.blankedHtml}</div>
-          <div class="quiz-sub-zh" style="margin-bottom:10px;">${window.WB.escapeHtml(getWordDef(q.item, true))}</div>
-          <button class="audio-btn primary ico-only" id="clozePlayBtn"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>
         </div>
         <div class="quiz-options" id="clozeOpts"></div>
         <div id="clozeFb"></div>
+        ${cornerGroupHtml(q.item)}
       `;
-      const playBtn = gameModalBody.querySelector("#clozePlayBtn");
-      playBtn.addEventListener("click", () => window.WB.playAudioFile(q.item.aex, q.item.ex, playBtn));
-      window.WB.playAudioFile(q.item.aex, q.item.ex, playBtn);
+      bindCornerGroup(gameModalBody, q.item);
+      window.WB.playAudioFile(q.item.aex, q.item.ex);
 
       const optsEl = gameModalBody.querySelector("#clozeOpts");
       let answered = false;
       options.forEach((opt) => {
-        const btn = document.createElement("button"); btn.className = "quiz-opt-btn"; btn.textContent = opt;
+        const btn = document.createElement("button"); btn.className = "quiz-opt-btn"; btn.innerHTML = `<span class="opt-text">${window.WB.escapeHtml(opt)}</span>`;
         btn.addEventListener("click", () => {
           if (answered) return; answered = true;
           const isRight = opt === q.matchedWord;
@@ -2617,12 +2661,12 @@
           sentEl.innerHTML = window.WB.renderExampleWithTransHtml(q.item);
           window.WB.bindTransToggles(sentEl);
           const fbEl = gameModalBody.querySelector("#clozeFb");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${q.item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(q.item)}</div>${window.WB.renderAnatomyHtml(q.item)}${window.WB.renderMiniAudioHtml(q.item)}</div><button class="next-q-btn" id="nextClozeBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>`;
-          window.WB.bindMiniAudio(fbEl, q.item);
-          fbEl.querySelector("#nextClozeBtn").addEventListener("click", () => { idx++; renderQ(); });
+          fbEl.innerHTML = `<div class="quiz-feedback g-${q.item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(q.item)}</div>${window.WB.renderAnatomyHtml(q.item)}</div>`;
+          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
         });
         optsEl.appendChild(btn);
       });
+      initOptionTickers(gameModalBody);
     }
     openGameModal(); renderQ();
   }
@@ -2648,7 +2692,9 @@
         <div class="quiz-prompt-box"><div class="gender-noun-big ${lenCls}">___ ${window.WB.escapeHtml(head)}</div><div class="quiz-sub-zh">${window.WB.escapeHtml(getWordDef(item, true))}</div></div>
         <div class="gender-btn-row"><button class="g-sort-btn der" data-g="der">der</button><button class="g-sort-btn die" data-g="die">die</button><button class="g-sort-btn das" data-g="das">das</button></div>
         <div id="gFb"></div>
+        ${cornerGroupHtml(item)}
       `;
+      bindCornerGroup(gameModalBody, item);
       let answered = false;
       gameModalBody.querySelectorAll(".g-sort-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2659,9 +2705,8 @@
           applyLearningOutcome(item, isRight, "🎨");
           window.WB.playAudioFile(item.aw, item.w);
           const fbEl = gameModalBody.querySelector("#gFb");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;margin-bottom:5px;color:${isRight ? "var(--das)" : "var(--die)"};">${isRight ? "✅" : `❌ ${item.g}`}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="nextGBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>`;
-          window.WB.bindMiniAudio(fbEl, item);
-          fbEl.querySelector("#nextGBtn").addEventListener("click", () => { idx++; renderQ(); });
+          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;margin-bottom:5px;color:${isRight ? "var(--das)" : "var(--die)"};">${isRight ? "✅" : `❌ ${item.g}`}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}</div>`;
+          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
         });
       });
     }
@@ -2687,20 +2732,17 @@
       const options = shuffleArr([item, ...distractors]);
 
       gameModalBody.innerHTML = `
-        <div class="quiz-prompt-box"><div style="display:flex;justify-content:center;gap:10px;"><button class="audio-btn primary big-ico" id="hbPlayW"><span class="wave-bars"><i></i><i></i><i></i></span><span>🔊</span></button>${item.ex ? `<button class="audio-btn big-ico" id="hbPlayEx"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>` : ""}</div></div>
         <div class="quiz-options" id="hbOpts"></div>
         <div id="hbFb"></div>
+        ${cornerGroupHtml(item)}
       `;
-      const pw = gameModalBody.querySelector("#hbPlayW");
-      pw.addEventListener("click", () => window.WB.playAudioFile(item.aw, item.w, pw));
-      const pex = gameModalBody.querySelector("#hbPlayEx");
-      if (pex) pex.addEventListener("click", () => window.WB.playAudioFile(item.aex, item.ex, pex));
-      window.WB.playAudioFile(item.aw, item.w, pw);
+      bindCornerGroup(gameModalBody, item);
+      window.WB.playAudioFile(item.aw, item.w);
 
       const optsEl = gameModalBody.querySelector("#hbOpts");
       let answered = false;
       options.forEach((opt) => {
-        const btn = document.createElement("button"); btn.className = "quiz-opt-btn"; btn.textContent = getWordDef(opt, true);
+        const btn = document.createElement("button"); btn.className = "quiz-opt-btn"; btn.innerHTML = `<span class="opt-text">${window.WB.escapeHtml(getWordDef(opt, true))}</span>`;
         btn.addEventListener("click", () => {
           if (answered) return; answered = true;
           const isRight = opt.id === item.id;
@@ -2708,13 +2750,13 @@
           else { combo = 0; btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === targetDef) b.classList.add("correct"); }); }
           applyLearningOutcome(item, isRight, "🎧");
           const fbEl = gameModalBody.querySelector("#hbFb");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}${item.ex ? `<div style="font-size:0.86rem;color:var(--ink-2);margin-top:5px;">${window.WB.renderExampleWithTransHtml(item)}</div>` : ""}${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="nextHbBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>`;
+          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}${item.ex ? `<div style="font-size:0.86rem;color:var(--ink-2);margin-top:5px;">${window.WB.renderExampleWithTransHtml(item)}</div>` : ""}</div>`;
           window.WB.bindTransToggles(fbEl);
-          window.WB.bindMiniAudio(fbEl, item);
-          fbEl.querySelector("#nextHbBtn").addEventListener("click", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
         });
         optsEl.appendChild(btn);
       });
+      initOptionTickers(gameModalBody);
     }
     openGameModal(); renderQ();
   }
@@ -2758,20 +2800,19 @@
       const targetChunks = splitIntoSmartChunks(item.ex), targetStr = targetChunks.join(" ");
       let pool = shuffleNotSolved(targetChunks), placed = [], solved = false, hadMistake = false;
       let checkMarks = null;
-      const spPrompt = getWordDef(item, false) || item.exz || item.zh || "";
 
       setModalHeader("🫧 Satz-Puzzle", idx, questions.length, combo);
       gameModalBody.innerHTML = `
-        <div class="quiz-prompt-box" style="padding:13px;"><div class="quiz-sub-zh" style="margin-bottom:9px;"><strong>${window.WB.escapeHtml(spPrompt)}</strong></div><button class="audio-btn primary ico-only" id="spPlayBtn"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button></div>
         <div class="sp-tray" id="spTray"></div><div class="sp-pool" id="spPool"></div>
         <div class="sp-actions" id="spActions"><button class="audio-btn ico-only" id="spResetBtn">↩️</button><button class="next-q-btn" id="spCheckBtn" style="margin-top:0;flex:1;">✅ Prüfen</button></div>
         <div id="spFb"></div>
+        ${cornerGroupHtml(item)}
       `;
-      const playBtn = gameModalBody.querySelector("#spPlayBtn"), trayEl = gameModalBody.querySelector("#spTray");
+      const trayEl = gameModalBody.querySelector("#spTray");
       const poolEl = gameModalBody.querySelector("#spPool"), resetBtn = gameModalBody.querySelector("#spResetBtn");
       const checkBtn = gameModalBody.querySelector("#spCheckBtn"), fbEl = gameModalBody.querySelector("#spFb");
-      playBtn.addEventListener("click", () => window.WB.playAudioFile(item.aex, item.ex, playBtn));
-      window.WB.playAudioFile(item.aex, item.ex, playBtn);
+      bindCornerGroup(gameModalBody, item);
+      window.WB.playAudioFile(item.aex, item.ex);
 
       function paintBubbles() {
         trayEl.classList.toggle("wrong", Boolean(checkMarks && !solved));
@@ -2822,10 +2863,9 @@
           applyLearningOutcome(item, !hadMistake, "🫧");
           paintBubbles();
           gameModalBody.querySelector("#spActions").classList.add("hidden");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;color:var(--das);margin-bottom:5px;">✅ Richtig!</div><div style="font-size:0.96rem;margin-bottom:7px;">${window.WB.renderExampleWithTransHtml(item)}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="nextSpBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>`;
+          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;color:var(--das);margin-bottom:5px;">✅ Richtig!</div><div style="font-size:0.96rem;margin-bottom:7px;">${window.WB.renderExampleWithTransHtml(item)}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}</div>`;
           window.WB.bindTransToggles(fbEl);
-          window.WB.bindMiniAudio(fbEl, item);
-          fbEl.querySelector("#nextSpBtn").addEventListener("click", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
           fbEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } else {
           hadMistake = true; combo = 0; window.WB.playSfx("wrong"); window.WB.haptic([20, 30, 20]);
@@ -2870,7 +2910,6 @@
             ${art ? `<span class="art-badge ${item.g}">${art}</span>` : ""}
             <span class="quiz-sub-zh"><strong>${window.WB.escapeHtml(getWordDef(item, true))}</strong></span>
           </div>
-          <button class="audio-btn primary ico-only" id="spWPlay"><span class="wave-bars"><i></i><i></i><i></i></span><span>🔊</span></button>
         </div>
 
         <div class="spell-slots" id="spellSlots"></div>
@@ -2888,9 +2927,9 @@
           <button type="button" class="umlaut-key" id="spellResetBtn">↩️</button>
         </div>
         <div id="spellFb"></div>
+        ${cornerGroupHtml(item)}
       `;
 
-      const playBtn = gameModalBody.querySelector("#spWPlay");
       const slotsEl = gameModalBody.querySelector("#spellSlots");
       const poolEl = gameModalBody.querySelector("#spellPool");
       const textInput = gameModalBody.querySelector("#spellTextInput");
@@ -2898,8 +2937,8 @@
       const resetBtn = gameModalBody.querySelector("#spellResetBtn");
       const fbEl = gameModalBody.querySelector("#spellFb");
 
-      playBtn.addEventListener("click", () => window.WB.playAudioFile(item.aw, item.w, playBtn));
-      window.WB.playAudioFile(item.aw, item.w, playBtn);
+      bindCornerGroup(gameModalBody, item);
+      window.WB.playAudioFile(item.aw, item.w);
 
       function syncSlots() {
         if (done) return;
@@ -3020,12 +3059,9 @@
             <div style="font-weight:900;margin-bottom:5px;color:${isRight ? "var(--das)" : "var(--die)"};">${msg}</div>
             <div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>
             ${window.WB.renderAnatomyHtml(item)}
-            ${window.WB.renderMiniAudioHtml(item)}
           </div>
-          <button class="next-q-btn" id="nextSpellBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
         `;
-        window.WB.bindMiniAudio(fbEl, item);
-        fbEl.querySelector("#nextSpellBtn").addEventListener("click", () => { idx++; renderQ(); });
+        addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
         fbEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
@@ -3061,19 +3097,18 @@
         <div class="quiz-prompt-box">
           ${ret !== null ? `<div style="font-size:0.74rem;font-weight:800;color:var(--muted);margin-bottom:4px;">Erinnerungskraft: ${ret}%</div>` : ""}
           <div style="display:flex;justify-content:center;margin-bottom:8px;">${window.WB.renderGermanWordHtml(item)}</div>
-          <button class="audio-btn primary ico-only" id="rsPlayW"><span class="wave-bars"><i></i><i></i><i></i></span><span>🔊</span></button>
         </div>
         <div class="quiz-options" id="rsOpts"></div>
         <div id="rsFb"></div>
+        ${cornerGroupHtml(item)}
       `;
-      const pw = gameModalBody.querySelector("#rsPlayW");
-      pw.addEventListener("click", () => window.WB.playAudioFile(item.aw, item.w, pw));
-      window.WB.playAudioFile(item.aw, item.w, pw);
+      bindCornerGroup(gameModalBody, item);
+      window.WB.playAudioFile(item.aw, item.w);
 
       const optsEl = gameModalBody.querySelector("#rsOpts");
       let answered = false;
       options.forEach((opt) => {
-        const btn = document.createElement("button"); btn.className = "quiz-opt-btn"; btn.textContent = getWordDef(opt, true);
+        const btn = document.createElement("button"); btn.className = "quiz-opt-btn"; btn.innerHTML = `<span class="opt-text">${window.WB.escapeHtml(getWordDef(opt, true))}</span>`;
         btn.addEventListener("click", () => {
           if (answered) return; answered = true;
           const isRight = opt.id === item.id;
@@ -3081,13 +3116,13 @@
           else { combo = 0; btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === targetDef) b.classList.add("correct"); }); }
           applyLearningOutcome(item, isRight, "🧠");
           const fbEl = gameModalBody.querySelector("#rsFb");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}">${item.ex ? `<div style="font-size:0.86rem;color:var(--ink-2);">${window.WB.renderExampleWithTransHtml(item)}</div>` : ""}${window.WB.renderAnatomyHtml(item)}${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="nextRsBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>`;
+          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}">${item.ex ? `<div style="font-size:0.86rem;color:var(--ink-2);">${window.WB.renderExampleWithTransHtml(item)}</div>` : ""}${window.WB.renderAnatomyHtml(item)}</div>`;
           window.WB.bindTransToggles(fbEl);
-          window.WB.bindMiniAudio(fbEl, item);
-          fbEl.querySelector("#nextRsBtn").addEventListener("click", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
         });
         optsEl.appendChild(btn);
       });
+      initOptionTickers(gameModalBody);
     }
     openGameModal(); renderQ();
   }
