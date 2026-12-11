@@ -187,7 +187,7 @@
     if (!gardenMusicBtn || !window.WB) return;
     const on = Boolean(window.WB.state.gardenMusic);
     gardenMusicBtn.classList.toggle("music-on", on);
-    gardenMusicBtn.textContent = on ? "🎶" : "🎵";
+    gardenMusicBtn.textContent = on ? ICONS.musicNotes : ICONS.musicNote;
   }
 
   function playCozyChimeNote() {
@@ -623,7 +623,7 @@
       const el = document.getElementById(elId);
       if (!el) continue;
       const claimed = window.WB.hasClaimedDailyGame(k);
-      el.textContent = claimed ? "✅" : "🎁 +1 ❤️";
+      el.textContent = claimed ? ICONS.check : "🎁 +1 ❤️";
       el.classList.toggle("claimed", claimed);
     }
 
@@ -849,7 +849,7 @@
     return candidates[0].goal;
   }
 
-  function spawnSparklesAt(wx, wy, sym = "✨", count = 5) {
+  function spawnSparklesAt(wx, wy, sym = ICONS.sparkles, count = 5) {
     if (particles.length > 36) particles.splice(0, count);
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -1134,7 +1134,7 @@
               showPlotQuickBubble(bc, br);
               if (!document.body.classList.contains("garden-fs")) renderGardenPanel(bc, br);
             }
-            sayQuietly(a, "Mampf! 🐟♥", true); spawnSparklesAt(a.x, a.y - 8, "♥", 4);
+            sayQuietly(a, "Mampf! 🐟♥", true); spawnSparklesAt(a.x, a.y - 8, ICONS.heart, 4);
           } else if (a.goal.type === "play_yarn") {
             const yb = yarnBalls.find((b) => b.key === a.goal.yarnKey);
             if (yb) {
@@ -1158,7 +1158,7 @@
             const other = catActors[a.goal.targetId];
             a.facing = other.x >= a.x ? 1 : -1; other.facing = a.x >= other.x ? 1 : -1;
             addFriendship(catId, a.goal.targetId); window.WB.playSfx("boop"); sayQuietly(a, "Boop! ♥");
-            spawnSparklesAt((a.x + other.x) / 2, (a.y + other.y) / 2 - 10, "♥", 4);
+            spawnSparklesAt((a.x + other.x) / 2, (a.y + other.y) / 2 - 10, ICONS.heart, 4);
           }
         } else {
           a.mode = "walk";
@@ -1188,7 +1188,7 @@
           if (!a1 || !a2 || a1.mode !== "walk" || a2.mode !== "walk") continue;
           if (Math.hypot(a1.x - a2.x, a1.y - a2.y) < 18) {
             boopCooldown = 14; addFriendship(ids[i], ids[j]);
-            spawnSparklesAt((a1.x + a2.x) / 2, (a1.y + a2.y) / 2 - 8, "♥", 3);
+            spawnSparklesAt((a1.x + a2.x) / 2, (a1.y + a2.y) / 2 - 8, ICONS.heart, 3);
             break;
           }
         }
@@ -1366,7 +1366,7 @@
       shootingStar = null;
       window.WB.playSfx("star"); window.WB.haptic([15, 30, 15]);
       window.WB.addGardenReward(0, 1);
-      spawnSparklesAt(lx, ly, "🌠", 8);
+      spawnSparklesAt(lx, ly, ICONS.shootingStar, 8);
       window.WB.showToast("🌠 Sternschnuppe gefangen! +1 ❤️ Herz!");
       window.WB.unlockAchievement("star_catcher");
       return;
@@ -1376,7 +1376,7 @@
       if (Math.hypot(lx - pb.x, ly - (pb.y - 28)) < 26 && pb.wordObj) {
         window.WB.pausePodcastIfRunning();
         window.WB.playAudioFile(pb.wordObj.aw, pb.wordObj.w);
-        spawnSparklesAt(pb.x, pb.y - 16, "🔊", 3);
+        spawnSparklesAt(pb.x, pb.y - 16, ICONS.speaker, 3);
         return;
       }
     }
@@ -1384,7 +1384,7 @@
     if (postmanBird.active && Math.hypot(lx - postmanBird.x, ly - postmanBird.y) < 22) {
       if (postmanBird.rewardReady) {
         postmanBird.rewardReady = false;
-        spawnSparklesAt(postmanBird.x, postmanBird.y, "💌", 6);
+        spawnSparklesAt(postmanBird.x, postmanBird.y, ICONS.loveLetter, 6);
         const vocab = window.WB.state.vocab;
         if (vocab.length) {
           const wObj = vocab[Math.floor(Math.random() * vocab.length)];
@@ -1405,7 +1405,7 @@
         g.messes.splice(i, 1);
         window.WB.saveProgress(); refreshGardenHud();
         window.WB.playSfx("sweep"); window.WB.haptic(12);
-        spawnSparklesAt(m.x, m.y, "✨", 5);
+        spawnSparklesAt(m.x, m.y, ICONS.sparkles, 5);
         window.WB.showToast("🧹 Blitzblank sauber!");
         return;
       }
@@ -1415,7 +1415,7 @@
       if (Math.hypot(lx - yb.x, ly - yb.y) < 15) {
         const ang = Math.random() * Math.PI * 2;
         yb.vx = Math.cos(ang) * 85; yb.vy = Math.sin(ang) * 58;
-        window.WB.playSfx("yarn"); spawnSparklesAt(yb.x, yb.y - 4, "🧶", 3);
+        window.WB.playSfx("yarn"); spawnSparklesAt(yb.x, yb.y - 4, ICONS.yarn, 3);
         spawnSoapBubblesAt(yb.x, yb.y - 6, 2);
         return;
       }
@@ -1430,7 +1430,7 @@
         if (a.mode !== "in_box" && a.mode !== "on_tree") hopActor(a, mood === "ecstatic" ? 46 : 36);
         sayQuietly(a, mood === "cranky" ? "Fütter/ermuntere mich! 😾" : mood === "ecstatic" ? "Schnurr! ♥✨" : "Miau! ♥", true);
         window.WB.playSfx("meow"); window.WB.haptic(14);
-        spawnSparklesAt(a.x, a.y - 8, mood === "cranky" ? "💢" : "♥", 5);
+        spawnSparklesAt(a.x, a.y - 8, mood === "cranky" ? ICONS.anger : ICONS.heart, 5);
         showCatQuickBubble(catId);
         if (!isFS) renderCatInspectPanel(catId);
         return;
@@ -1438,21 +1438,21 @@
     }
 
     if (duck.active && Math.hypot(lx - duck.x, ly - duck.y) < 20) {
-      window.WB.playSfx("quack"); spawnSparklesAt(duck.x, duck.y - 8, "🦆", 4);
+      window.WB.playSfx("quack"); spawnSparklesAt(duck.x, duck.y - 8, ICONS.duck, 4);
       window.WB.showToast("🦆 Quak! Die Entenfamilie paddelt fröhlich!");
       return;
     }
 
     if (hedgehog.active && Math.hypot(lx - hedgehog.x, ly - hedgehog.y) < 18) {
       hedgehog.curled = true; hedgehog.curlT = 5.5;
-      window.WB.playSfx("tap"); spawnSparklesAt(hedgehog.x, hedgehog.y - 6, "🦔", 4);
+      window.WB.playSfx("tap"); spawnSparklesAt(hedgehog.x, hedgehog.y - 6, ICONS.hedgehog, 4);
       window.WB.showToast("🦔 Der kleine Igel rollt sich gemütlich ein!");
       return;
     }
 
     if (!frog.ducking && Math.hypot(lx - 34, ly - 132) < 22) {
       if (frog.hop <= 1) frog.hopV = 68;
-      window.WB.playSfx("ribbit"); spawnSparklesAt(34, 126, "💧", 5);
+      window.WB.playSfx("ribbit"); spawnSparklesAt(34, 126, ICONS.water, 5);
       window.WB.showToast("🐸 Quak! Der Teich-Frosch grüßt!");
       return;
     }
@@ -1475,7 +1475,7 @@
 
     closeGardenPanel();
     window.WB.playSfx(lx < 140 && ly > 108 ? "water" : "tap");
-    spawnSparklesAt(lx, ly, lx < 140 && ly > 108 ? "💧" : ly < 76 ? "✨" : "🌿", 4);
+    spawnSparklesAt(lx, ly, lx < 140 && ly > 108 ? ICONS.water : ly < 76 ? ICONS.sparkles : ICONS.leaf, 4);
   }
 
   function setFullscreen(on) {
@@ -1729,7 +1729,7 @@
     a.fun = Math.min(100, a.fun + 14);
     if (a.mode !== "in_box" && a.mode !== "on_tree") hopActor(a, cs.feedsToday >= 3 ? 44 : 34);
     sayQuietly(a, "Schnurr~ ♥", true);
-    spawnSparklesAt(a.x, a.y - 8, "♥", 5);
+    spawnSparklesAt(a.x, a.y - 8, ICONS.heart, 5);
     spawnSoapBubblesAt(a.x, a.y - 10, 2);
     window.WB.playSfx("meow");
     window.WB.haptic(12);
@@ -1744,7 +1744,7 @@
     startCareQuiz({
       title: `🎾 ${info.name} aufmuntern`,
       actionDoneText: `${info.name} hat wieder volle Energie!`,
-      logEmoji: "🎾",
+      logEmoji: ICONS.tennis,
       onComplete: () => {
         cs.unhappy = false;
         a.energy = 88;
@@ -1752,7 +1752,7 @@
         logCatDiary(catId, "🎾 Wurde fröhlich aufgemuntert!");
         if (a.mode !== "in_box" && a.mode !== "on_tree") hopActor(a, 46);
         sayQuietly(a, "Juhu! 🎾♥", true);
-        spawnSparklesAt(a.x, a.y - 10, "✨", 7);
+        spawnSparklesAt(a.x, a.y - 10, ICONS.sparkles, 7);
         window.WB.playSfx("fanfare");
         window.WB.saveProgress();
         refreshGardenHud();
@@ -1776,7 +1776,7 @@
     startCareQuiz({
       title: `🐟 ${info.name} (${slot.label})`,
       actionDoneText: `${info.name} wurde für ${slot.label} gefüttert!`,
-      logEmoji: "🐟",
+      logEmoji: ICONS.fish,
       onComplete: (passed) => {
         cs.fedSlotsToday[slot.key] = true;
         cs.feedsToday = ["m", "a", "n"].filter((k) => Boolean(cs.fedSlotsToday[k])).length;
@@ -1788,7 +1788,7 @@
         logCatDiary(catId, `${slot.label}: Leckeren Fisch bekommen (${cs.feedsToday}/3)`);
         hopActor(a, 46);
         sayQuietly(a, cs.feedsToday >= 3 ? "YUMMY!! ✨♥" : "Lecker! ♥", true);
-        spawnSparklesAt(a.x, a.y - 10, cs.feedsToday >= 3 ? "✨" : "♥", 7);
+        spawnSparklesAt(a.x, a.y - 10, cs.feedsToday >= 3 ? ICONS.sparkles : ICONS.heart, 7);
         window.WB.playSfx(cs.feedsToday === 3 ? "fanfare" : "meow");
         window.WB.saveProgress();
         refreshGardenHud();
@@ -1810,7 +1810,7 @@
     startCareQuiz({
       title: `🌸 ${cat.name} heilen`,
       actionDoneText: `${cat.name} blüht wieder!`,
-      logEmoji: "🌸",
+      logEmoji: ICONS.blossom,
       onComplete: () => {
         plot.wilted = false;
         plot.stage = 2;
@@ -1819,7 +1819,7 @@
         refreshGardenHud();
         window.WB.playSfx("fanfare");
         const fx = G.MEADOW_X + col * G.CELL_W + G.CELL_W / 2, fy = G.MEADOW_Y + row * G.CELL_H + G.CELL_H - 7;
-        spawnSparklesAt(fx, fy - 14, "🌸", 8);
+        spawnSparklesAt(fx, fy - 14, ICONS.blossom, 8);
         if (selectedPlotKey === key) {
           showPlotQuickBubble(col, row);
           if (!document.body.classList.contains("garden-fs")) renderGardenPanel(col, row);
@@ -1838,7 +1838,7 @@
     startCareQuiz({
       title: `💧 ${cat.name} gießen`,
       actionDoneText: `${cat.name} wurde gegossen!`,
-      logEmoji: "💧",
+      logEmoji: ICONS.water,
       onComplete: (passed) => {
         const bloomedNow = plot.stage < 2;
         plot.stage = 2;
@@ -1847,7 +1847,7 @@
         refreshGardenHud();
         window.WB.playSfx(bloomedNow ? "fanfare" : "water");
         const fx = G.MEADOW_X + col * G.CELL_W + G.CELL_W / 2, fy = G.MEADOW_Y + row * G.CELL_H + G.CELL_H - 7;
-        spawnSparklesAt(fx, fy - 14, bloomedNow ? "🌸" : "💧", 7);
+        spawnSparklesAt(fx, fy - 14, bloomedNow ? ICONS.blossom : ICONS.water, 7);
         if (wordObj) {
           for (const id of ["mimi", "zimt"]) {
             const a = catActors[id];
@@ -1874,7 +1874,7 @@
     startCareQuiz({
       title: "🐟 Futternapf füllen",
       actionDoneText: "Der Futternapf ist gefüllt!",
-      logEmoji: "🐟",
+      logEmoji: ICONS.fish,
       onComplete: (passed) => {
         const curPlot = g.plots[key];
         if (curPlot && curPlot.type === "bowl") curPlot.food = 1;
@@ -1898,7 +1898,7 @@
     const mood = getCatMood(catId);
     if (!info) return;
 
-    const pips = [["m", "🌅"], ["a", "☀️"], ["n", "🌙"]].map(([k, ico]) => `<span class="feed-pip ${cs.fedSlotsToday[k] ? "filled" : ""}">${ico}</span>`).join("");
+    const pips = [["m", ICONS.sunrise], ["a", ICONS.sun], ["n", ICONS.moon]].map(([k, ico]) => `<span class="feed-pip ${cs.fedSlotsToday[k] ? "filled" : ""}">${ico}</span>`).join("");
     const bff = getBestFriendName(catId);
     const diary = (g.catDiary && g.catDiary[catId]) || [];
 
@@ -1972,7 +1972,7 @@
       G.GARDEN_CATALOG.forEach((cat) => {
         const btn = document.createElement("button");
         btn.className = "plant-opt"; btn.disabled = g.seeds < cat.cost;
-        btn.innerHTML = `<span class="p-ico">${cat.ico}</span><span>${cat.name}</span><span class="p-cost">🌱 ${cat.cost}</span><span class="p-exp">${cat.isFlower ? "⏳ 2 T." : cat.isToy ? "🐱 Spielzeug" : "♾️"}</span>`;
+        btn.innerHTML = `<span class="p-ico">${cat.ico}</span><span>${cat.name}</span><span class="p-cost">🌱 ${cat.cost}</span><span class="p-exp">${cat.isFlower ? "⏳ 2 T." : cat.isToy ? "🐱 Spielzeug" : ICONS.infinity}</span>`;
         btn.addEventListener("click", () => {
           if (g.seeds < cat.cost) return;
           g.seeds -= cat.cost;
@@ -2153,9 +2153,9 @@
             answered = true;
             const ok = btn.dataset.g === item.g;
             if (ok) { score++; window.WB.playSfx("correct"); } else window.WB.playSfx("wrong");
-            applyLearningOutcome(item, ok, "🏠");
+            applyLearningOutcome(item, ok, ICONS.home);
             const fbEl = gameModalBody.querySelector("#ulFb");
-            fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><strong style="color:${ok ? "var(--das)" : "var(--die)"};">${ok ? "✅ Richtig!" : `❌ ${item.g}`}</strong><div style="display:flex;justify-content:center;margin-top:4px;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="ulNextBtn">${idx + 1 < 5 ? "➡️" : "🏁"}</button>`;
+            fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><strong style="color:${ok ? "var(--das)" : "var(--die)"};">${ok ? "✅ Richtig!" : `❌ ${item.g}`}</strong><div style="display:flex;justify-content:center;margin-top:4px;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="ulNextBtn">${idx + 1 < 5 ? ICONS.arrowRight : ICONS.flag}</button>`;
             window.WB.bindMiniAudio(fbEl, item);
             fbEl.querySelector("#ulNextBtn").addEventListener("click", () => { idx++; renderStep(); });
           });
@@ -2184,9 +2184,9 @@
             const ok = opt.id === item.id;
             if (ok) { score++; btn.classList.add("correct"); window.WB.playSfx("correct"); }
             else { btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === targetDef) b.classList.add("correct"); }); }
-            applyLearningOutcome(item, ok, "🏠");
+            applyLearningOutcome(item, ok, ICONS.home);
             const fbEl = gameModalBody.querySelector("#ulFb");
-            fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="ulNextBtn">${idx + 1 < 5 ? "➡️" : "🏁"}</button>`;
+            fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="ulNextBtn">${idx + 1 < 5 ? ICONS.arrowRight : ICONS.flag}</button>`;
             window.WB.bindMiniAudio(fbEl, item);
             fbEl.querySelector("#ulNextBtn").addEventListener("click", () => { idx++; renderStep(); });
           });
@@ -2279,7 +2279,7 @@
   cleanAllMessBtn.addEventListener("click", () => {
     const g = getGarden();
     if (!g.messes || !g.messes.length) return;
-    for (const m of g.messes) spawnSparklesAt(m.x, m.y, "✨", 4);
+    for (const m of g.messes) spawnSparklesAt(m.x, m.y, ICONS.sparkles, 4);
     g.messes = []; window.WB.saveProgress(); refreshGardenHud();
     window.WB.playSfx("sweep"); window.WB.showToast("🧹 Alles blitzblank!");
   });
@@ -2551,7 +2551,7 @@
     else gameModalCombo.classList.add("hidden");
   }
 
-  function applyLearningOutcome(item, isRight, gameEmoji = "🎮") {
+  function applyLearningOutcome(item, isRight, gameEmoji = ICONS.game) {
     const pr = window.WB.state.progress;
     if (isRight) {
       pr.known[item.id] = true; delete pr.again[item.id];
@@ -2560,7 +2560,7 @@
     } else {
       pr.again[item.id] = true;
       window.WB.updateSrs(item.id, false);
-      window.WB.recordDailyPractice(item.w, "🔁");
+      window.WB.recordDailyPractice(item.w, ICONS.repeat);
     }
   }
 
@@ -2591,7 +2591,7 @@
 
     gameModalBody.innerHTML = `
       <div style="text-align:center;padding:18px 8px;">
-        <div style="font-size:2.8rem;margin-bottom:8px;">${passed ? "🎉" : "💪"}</div>
+        <div style="font-size:2.8rem;margin-bottom:8px;">${passed ? ICONS.party : ICONS.muscle}</div>
         <h2 style="margin-bottom:6px;">${title}</h2>
         <p style="font-size:1.05rem;font-weight:800;color:var(--accent);margin-bottom:10px;">${score} / ${total} richtig!</p>
         ${!passed ? `<p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Ab 50% gibt’s heute ❤️ +1 & zählt für die Tages-Mission — versuch’s gleich nochmal!</p>` : ""}
@@ -2656,13 +2656,13 @@
           const isRight = opt === q.matchedWord;
           if (isRight) { score++; combo++; btn.classList.add("correct"); window.WB.playSfx("correct"); window.WB.haptic(15); }
           else { combo = 0; btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === q.matchedWord) b.classList.add("correct"); }); }
-          applyLearningOutcome(q.item, isRight, "🧩");
+          applyLearningOutcome(q.item, isRight, ICONS.puzzle);
           const sentEl = gameModalBody.querySelector("#clozeSent");
           sentEl.innerHTML = window.WB.renderExampleWithTransHtml(q.item);
           window.WB.bindTransToggles(sentEl);
           const fbEl = gameModalBody.querySelector("#clozeFb");
           fbEl.innerHTML = `<div class="quiz-feedback g-${q.item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(q.item)}</div>${window.WB.renderAnatomyHtml(q.item)}</div>`;
-          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party, () => { idx++; renderQ(); });
         });
         optsEl.appendChild(btn);
       });
@@ -2702,11 +2702,11 @@
           const isRight = btn.dataset.g === item.g;
           if (isRight) { score++; combo++; window.WB.playSfx("correct"); window.WB.haptic(15); }
           else { combo = 0; window.WB.playSfx("wrong"); }
-          applyLearningOutcome(item, isRight, "🎨");
+          applyLearningOutcome(item, isRight, ICONS.art);
           window.WB.playAudioFile(item.aw, item.w);
           const fbEl = gameModalBody.querySelector("#gFb");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;margin-bottom:5px;color:${isRight ? "var(--das)" : "var(--die)"};">${isRight ? "✅" : `❌ ${item.g}`}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}</div>`;
-          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
+          fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;margin-bottom:5px;color:${isRight ? "var(--das)" : "var(--die)"};">${isRight ? ICONS.check : `❌ ${item.g}`}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}</div>`;
+          addCornerNext(idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party, () => { idx++; renderQ(); });
         });
       });
     }
@@ -2748,11 +2748,11 @@
           const isRight = opt.id === item.id;
           if (isRight) { score++; combo++; btn.classList.add("correct"); window.WB.playSfx("correct"); window.WB.haptic(15); }
           else { combo = 0; btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === targetDef) b.classList.add("correct"); }); }
-          applyLearningOutcome(item, isRight, "🎧");
+          applyLearningOutcome(item, isRight, ICONS.headphone);
           const fbEl = gameModalBody.querySelector("#hbFb");
           fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}${item.ex ? `<div style="font-size:0.86rem;color:var(--ink-2);margin-top:5px;">${window.WB.renderExampleWithTransHtml(item)}</div>` : ""}</div>`;
           window.WB.bindTransToggles(fbEl);
-          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party, () => { idx++; renderQ(); });
         });
         optsEl.appendChild(btn);
       });
@@ -2860,12 +2860,12 @@
           checkMarks = placed.map(() => "ok");
           score++; combo = hadMistake ? 1 : combo + 1;
           window.WB.playSfx("correct"); window.WB.haptic(16);
-          applyLearningOutcome(item, !hadMistake, "🫧");
+          applyLearningOutcome(item, !hadMistake, ICONS.bubbles);
           paintBubbles();
           gameModalBody.querySelector("#spActions").classList.add("hidden");
           fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="font-weight:900;color:var(--das);margin-bottom:5px;">✅ Richtig!</div><div style="font-size:0.96rem;margin-bottom:7px;">${window.WB.renderExampleWithTransHtml(item)}</div><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderAnatomyHtml(item)}</div>`;
           window.WB.bindTransToggles(fbEl);
-          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party, () => { idx++; renderQ(); });
           fbEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } else {
           hadMistake = true; combo = 0; window.WB.playSfx("wrong"); window.WB.haptic([20, 30, 20]);
@@ -3046,7 +3046,7 @@
           window.WB.playSfx("wrong"); window.WB.haptic([20, 30, 20]);
           slotsEl.classList.remove("wiggle"); void slotsEl.offsetWidth; slotsEl.classList.add("wiggle");
         }
-        applyLearningOutcome(item, isRight, "✍️");
+        applyLearningOutcome(item, isRight, ICONS.writingHand);
 
         const msg = isRight
           ? `✅ Perfekt! „${window.WB.escapeHtml(target)}“`
@@ -3061,7 +3061,7 @@
             ${window.WB.renderAnatomyHtml(item)}
           </div>
         `;
-        addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
+        addCornerNext(idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party, () => { idx++; renderQ(); });
         fbEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
@@ -3114,11 +3114,11 @@
           const isRight = opt.id === item.id;
           if (isRight) { score++; combo++; btn.classList.add("correct"); window.WB.playSfx("correct"); window.WB.haptic(15); }
           else { combo = 0; btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === targetDef) b.classList.add("correct"); }); }
-          applyLearningOutcome(item, isRight, "🧠");
+          applyLearningOutcome(item, isRight, ICONS.brain);
           const fbEl = gameModalBody.querySelector("#rsFb");
           fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}">${item.ex ? `<div style="font-size:0.86rem;color:var(--ink-2);">${window.WB.renderExampleWithTransHtml(item)}</div>` : ""}${window.WB.renderAnatomyHtml(item)}</div>`;
           window.WB.bindTransToggles(fbEl);
-          addCornerNext(idx + 1 < questions.length ? "➡️" : "🎉", () => { idx++; renderQ(); });
+          addCornerNext(idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party, () => { idx++; renderQ(); });
         });
         optsEl.appendChild(btn);
       });

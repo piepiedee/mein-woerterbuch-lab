@@ -69,10 +69,10 @@
     return pr.grammar;
   }
 
-  function markGrammarMastered(itemId, isRight, label = "", emoji = "📘") {
+  function markGrammarMastered(itemId, isRight, label = "", emoji = ICONS.book) {
     const gp = ensureGrammarProgress();
     if (isRight) gp.mastered[itemId] = (gp.mastered[itemId] || 0) + 1;
-    if (label) WB().recordDailyPractice(label, isRight ? emoji : "🔁");
+    if (label) WB().recordDailyPractice(label, isRight ? emoji : ICONS.repeat);
     else WB().saveProgress();
     updateGrammatikMeta();
   }
@@ -137,7 +137,7 @@
     if (WB() && WB().bindTransToggles) WB().bindTransToggles(rootEl);
   }
 
-  function renderKbAudioRow(isDialog = false, icon = "💬") {
+  function renderKbAudioRow(isDialog = false, icon = ICONS.chat) {
     if (isDialog) {
       return `<div class="mini-audio-row"><button type="button" class="audio-btn ico-only kb-fb-play-q" aria-label="Frage hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>🗣️</span></button><button type="button" class="audio-btn primary ico-only kb-fb-play-a" aria-label="Antwort hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button></div>`;
     }
@@ -548,7 +548,7 @@
       lbl = lAct.join("+");
       active = true;
     } else if (!kbState.includeCsv) {
-      lbl = "📘";
+      lbl = ICONS.book;
       active = true;
     }
     gameFilterLabel.textContent = lbl;
@@ -561,12 +561,12 @@
       const el = document.getElementById(elId);
       if (!el) continue;
       const claimed = WB().hasClaimedDailyGame(k);
-      el.textContent = claimed ? "✅" : "🎁 +1 ❤️";
+      el.textContent = claimed ? ICONS.check : "🎁 +1 ❤️";
       el.classList.toggle("claimed", claimed);
     }
     if (kbCsvToggleBtn) {
       kbCsvToggleBtn.classList.toggle("active", kbState.includeCsv);
-      kbCsvToggleBtn.textContent = "📓";
+      kbCsvToggleBtn.textContent = ICONS.notebook;
     }
   }
 
@@ -775,7 +775,7 @@
 
     gameModalBody.innerHTML = `
       <div style="text-align:center;padding:18px 8px;">
-        <div style="font-size:2.8rem;margin-bottom:8px;">${passed ? "🎉" : "💪"}</div>
+        <div style="font-size:2.8rem;margin-bottom:8px;">${passed ? ICONS.party : ICONS.muscle}</div>
         <h2 style="margin-bottom:6px;">${title}</h2>
         <p style="font-size:1.05rem;font-weight:800;color:var(--accent);margin-bottom:10px;">${score} / ${total} richtig!</p>
         ${!passed ? `<p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Ab 50% gibt’s heute ❤️ +1 & zählt für die Tages-Mission!</p>` : ""}
@@ -906,7 +906,7 @@
                 if (tapChallenge.wrongIndices.includes(bi)) b.classList.add("miss");
               });
             }
-            markGrammarMastered(item.id, isRight, item.rule, "👆");
+            markGrammarMastered(item.id, isRight, item.rule, ICONS.pointUp);
             WB().playAudioFile(item.a, fullCorrect);
             const fbEl = gameModalBody.querySelector("#kbTrFb");
             fbEl.innerHTML = `
@@ -916,7 +916,7 @@
                 ${item.tip ? `<div class="anatomy-chip">💡 ${esc(item.tip)}</div>` : ""}
                 ${renderKbAudioRow(false)}
               </div>
-              <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+              <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
             bindSentTrans(fbEl);
             bindKbAudioRow(fbEl, item.a, fullCorrect);
@@ -960,7 +960,7 @@
                 if (b.textContent === fullCorrect) b.classList.add("correct");
               });
             }
-            markGrammarMastered(item.id, opt.ok, item.rule, "🔍");
+            markGrammarMastered(item.id, opt.ok, item.rule, ICONS.search);
             WB().playAudioFile(item.a, fullCorrect);
             const fbEl = gameModalBody.querySelector("#kbTrFb");
             fbEl.innerHTML = `
@@ -970,7 +970,7 @@
                 ${item.tip ? `<div class="anatomy-chip">💡 ${esc(item.tip)}</div>` : ""}
                 ${renderKbAudioRow(false)}
               </div>
-              <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+              <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
             bindSentTrans(fbEl);
             bindKbAudioRow(fbEl, item.a, fullCorrect);
@@ -1014,7 +1014,7 @@
               combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong");
               optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === lastChunk) b.classList.add("correct"); });
             }
-            markGrammarMastered(item.id, isRight, item.rule, "⚡");
+            markGrammarMastered(item.id, isRight, item.rule, ICONS.bolt);
             WB().playAudioFile(item.a, fullCorrect);
             const fbEl = gameModalBody.querySelector("#kbTrFb");
             fbEl.innerHTML = `
@@ -1023,7 +1023,7 @@
                 ${item.tip ? `<div class="anatomy-chip">💡 ${esc(item.tip)}</div>` : ""}
                 ${renderKbAudioRow(false)}
               </div>
-              <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+              <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
             bindSentTrans(fbEl);
             bindKbAudioRow(fbEl, item.a, fullCorrect);
@@ -1112,7 +1112,7 @@
           solved = true; checkMarks = placed.map(() => "ok");
           score++; combo = hadMistake ? 1 : combo + 1;
           WB().playSfx("correct"); WB().haptic(16);
-          markGrammarMastered(item.id, !hadMistake, item.rule, "🔀");
+          markGrammarMastered(item.id, !hadMistake, item.rule, ICONS.shuffle);
           paint();
           gameModalBody.querySelector("#kbTrActions").classList.add("hidden");
           WB().playAudioFile(item.a, fullCorrect);
@@ -1123,7 +1123,7 @@
               ${item.tip ? `<div class="anatomy-chip">💡 ${esc(item.tip)}</div>` : ""}
               ${renderKbAudioRow(false)}
             </div>
-            <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+            <button class="next-q-btn" id="kbNextTrBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
           `;
           bindSentTrans(fbEl);
           bindKbAudioRow(fbEl, item.a, fullCorrect);
@@ -1270,7 +1270,7 @@
             combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong");
             optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === q.ans) b.classList.add("correct"); });
           }
-          markGrammarMastered(q.id, isRight, q.rule, "🎯");
+          markGrammarMastered(q.id, isRight, q.rule, ICONS.target);
           const sentEl = gameModalBody.querySelector("#kbClozeSent");
           if (sentEl) {
             const filledHtml = esc(q.s).replace(/_{2,}/g, `<span class="ex-hl das">${esc(q.ans)}</span>`);
@@ -1285,7 +1285,7 @@
               ${q.tip ? `<div class="anatomy-chip">💡 ${esc(q.tip)}</div>` : ""}
               ${renderKbAudioRow(Boolean(q.isDialog))}
             </div>
-            <button class="next-q-btn" id="kbNextClozeBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+            <button class="next-q-btn" id="kbNextClozeBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
           `;
           bindSentTrans(fbEl);
           bindKbAudioRow(fbEl, q.a, q.fullText, q.aq || "", q.q || "");
@@ -1405,16 +1405,16 @@
             const isRight = btn.dataset.aux === correctAux;
             if (isRight) { score++; combo++; btn.classList.add("correct"); WB().playSfx("correct"); WB().haptic(15); }
             else { combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong"); }
-            markGrammarMastered(v.id, isRight, v.inf, "⚡");
+            markGrammarMastered(v.id, isRight, v.inf, ICONS.bolt);
             WB().playAudioFile(v.a, `${v.inf}, ${v.prt}, ${v.prf}`);
             const fbEl = gameModalBody.querySelector("#kbVerbFb");
             fbEl.innerHTML = `
               <div class="quiz-feedback">
                 <div style="font-weight:900;color:${isRight ? "var(--das)" : "var(--die)"};margin-bottom:4px;">${isRight ? "✅ Genau!" : `❌ Richtig: ${esc(v.prf)}`}</div>
                 <div style="font-size:0.88rem;font-weight:800;">${esc(v.inf)}${v.p3 ? ` (${esc(v.p3)})` : ""} · ${esc(v.prt)} · ${esc(v.prf)}</div>
-                ${renderKbAudioRow(false, "🔊")}
+                ${renderKbAudioRow(false, ICONS.speaker)}
               </div>
-              <button class="next-q-btn" id="kbNextVBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+              <button class="next-q-btn" id="kbNextVBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
             bindKbAudioRow(fbEl, v.a, `${v.inf}, ${v.prt}, ${v.prf}`);
             fbEl.querySelector("#kbNextVBtn").addEventListener("click", () => { idx++; renderQ(); });
@@ -1477,7 +1477,7 @@
             combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong");
             optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === rightAns) b.classList.add("correct"); });
           }
-          markGrammarMastered(v.id, isRight, v.inf, "⚡");
+          markGrammarMastered(v.id, isRight, v.inf, ICONS.bolt);
           WB().playAudioFile(answerAudioPath, answerSpoken);
 
           const fbEl = gameModalBody.querySelector("#kbVerbFb");
@@ -1487,7 +1487,7 @@
               ${v.sein ? `<div class="anatomy-chip">💡 Perfekt mit <strong>sein</strong> (*)</div>` : ""}
               <button type="button" class="audio-btn ico-only" id="kbVerbReplayAudio" style="margin-top:6px;"><span>🔊</span></button>
             </div>
-            <button class="next-q-btn" id="kbNextVBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+            <button class="next-q-btn" id="kbNextVBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
           `;
           fbEl.querySelector("#kbVerbReplayAudio").addEventListener("click", (e) => WB().playAudioFile(answerAudioPath, answerSpoken, e.currentTarget));
           fbEl.querySelector("#kbNextVBtn").addEventListener("click", () => { idx++; renderQ(); });
@@ -1587,7 +1587,7 @@
             const isRight = btn.dataset.k === pv.kasus;
             if (isRight) { score++; combo++; btn.classList.add("correct"); WB().playSfx("correct"); WB().haptic(15); }
             else { combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong"); }
-            markGrammarMastered(pv.id, isRight, `${pv.v} + ${pv.p}`, "🔗");
+            markGrammarMastered(pv.id, isRight, `${pv.v} + ${pv.p}`, ICONS.link);
             WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`, playBtn);
             const fbEl = gameModalBody.querySelector("#kbPrepFb");
             fbEl.innerHTML = `
@@ -1596,7 +1596,7 @@
                 <div style="font-size:0.88rem;font-weight:800;">${esc(pv.v)} + ${esc(pv.p)} (${esc(pv.kasus)})</div>
                 ${renderKbAudioRow(false)}
               </div>
-              <button class="next-q-btn" id="kbNextPrepBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+              <button class="next-q-btn" id="kbNextPrepBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
             bindKbAudioRow(fbEl, pv.a, pv.ex || `${pv.v} ${pv.p}`);
             fbEl.querySelector("#kbNextPrepBtn").addEventListener("click", () => { idx++; renderQ(); });
@@ -1638,7 +1638,7 @@
             combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong");
             optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === pv.p) b.classList.add("correct"); });
           }
-          markGrammarMastered(pv.id, isRight, `${pv.v} + ${pv.p}`, "🔗");
+          markGrammarMastered(pv.id, isRight, `${pv.v} + ${pv.p}`, ICONS.link);
           const sentEl = gameModalBody.querySelector("#kbPrepSent");
           if (sentEl && pv.ex) {
             sentEl.innerHTML = renderSentWithOptionalTrans(pv.ex, pv.exz);
@@ -1653,7 +1653,7 @@
               ${blankInfo.note ? `<div class="anatomy-chip">💡 ${esc(blankInfo.note)}</div>` : ""}
               ${renderKbAudioRow(false)}
             </div>
-            <button class="next-q-btn" id="kbNextPrepBtn">${idx + 1 < questions.length ? "➡️" : "🎉"}</button>
+            <button class="next-q-btn" id="kbNextPrepBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
           `;
           bindKbAudioRow(fbEl, pv.a, pv.ex || `${pv.v} ${pv.p}`);
           fbEl.querySelector("#kbNextPrepBtn").addEventListener("click", () => { idx++; renderQ(); });
@@ -1763,7 +1763,7 @@
             if (kbStream) { kbStream.getTracks().forEach((t) => t.stop()); kbStream = null; }
             setAudioSessionType("playback");
             recBtn.classList.remove("recording");
-            recBtn.textContent = "🎤";
+            recBtn.textContent = ICONS.mic;
             if (kbChunks.length > 0) {
               if (kbEchoUrl) URL.revokeObjectURL(kbEchoUrl);
               kbEchoUrl = URL.createObjectURL(new Blob(kbChunks, { type: finalMime }));
@@ -1781,7 +1781,7 @@
           rec.start(200);
           WB().haptic(15);
           recBtn.classList.add("recording");
-          recBtn.textContent = "⏹️";
+          recBtn.textContent = ICONS.stop;
           statusEl.classList.remove("hidden");
           statusEl.textContent = "🎙️ Laut nachsprechen! (⏹️ Stopp)";
           kbAutoStopTimer = setTimeout(() => { if (kbRecording && kbRecorder) kbRecorder.stop(); }, 30000);
@@ -1821,7 +1821,7 @@
       gameModalBody.querySelector("#kbPhDone").addEventListener("click", () => {
         WB().playSfx("swipeGood");
         WB().haptic(14);
-        markGrammarMastered(item.id, true, item.badge, "🎙️");
+        markGrammarMastered(item.id, true, item.badge, ICONS.studioMic);
         if (idx + 1 >= deck.length) {
           showKbFinish("kb_phonetik", "🎙️ Phonetik & Redemittel", deck.length, deck.length, startPhonetikStudio);
         } else {

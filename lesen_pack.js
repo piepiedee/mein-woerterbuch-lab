@@ -33,7 +33,7 @@
   const PACK_STYLES = {
     mix: {
       title: "5-Min-Mix",
-      badge: "⚡",
+      badge: ICONS.bolt,
       sky: [["#1b523d", "#133b2c", "#0a2118"], ["#3da87b", "#f3d285", "#2f9bff"]],
       glow: [0.35, 0.95, 0.65],
       rays: ["#ffd970", "#5fe097", "#7ce6bc", "#ffffff"],
@@ -41,7 +41,7 @@
     },
     A1: {
       title: "Niveau A1",
-      badge: "🌱",
+      badge: ICONS.seed,
       sky: [["#1f3f66", "#142a4a", "#0a1530"], ["#3a8ad6", "#6a5ad6", "#7ad0e6"]],
       glow: [0.32, 0.65, 1.0],
       rays: ["#6cb4ff", "#93c5fd", "#ffe066", "#ffffff"],
@@ -49,7 +49,7 @@
     },
     A2: {
       title: "Niveau A2",
-      badge: "🌿",
+      badge: ICONS.leaf,
       sky: [["#146068", "#0c3a42", "#062024"], ["#2fc28a", "#5ad0d0", "#e6c04a"]],
       glow: [0.25, 0.92, 0.78],
       rays: ["#5fe097", "#7ad0e6", "#ffd970", "#ffffff"],
@@ -57,7 +57,7 @@
     },
     B1: {
       title: "Niveau B1",
-      badge: "🌸",
+      badge: ICONS.blossom,
       sky: [["#3a2458", "#24163e", "#120b22"], ["#b45ae6", "#f0b43a", "#7a3ac2"]],
       glow: [0.68, 0.42, 1.0],
       rays: ["#c9a3ff", "#ff8fb4", "#ffd970", "#ffffff"],
@@ -65,7 +65,7 @@
     },
     STAR: {
       title: "Merkliste",
-      badge: "⭐",
+      badge: ICONS.star,
       sky: [["#734b12", "#4a2e08", "#261603"], ["#f0a020", "#ffd060", "#ffe9a0"]],
       glow: [1.0, 0.72, 0.2],
       rays: ["#ffd970", "#ff9f0a", "#fff3c4", "#ffffff"],
@@ -73,7 +73,7 @@
     },
     AGAIN: {
       title: "Noch mal",
-      badge: "🔁",
+      badge: ICONS.repeat,
       sky: [["#5c202c", "#38121a", "#1c080c"], ["#e05a6d", "#f09a4a", "#ff8fb4"]],
       glow: [1.0, 0.38, 0.48],
       rays: ["#ff7a85", "#ffb878", "#ffd970", "#ffffff"],

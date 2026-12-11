@@ -17,9 +17,9 @@ const THEME_META_COLORS = {
 };
 
 const LIGHT_SKINS = ["forest", "cafe", "sakura"];
-const SKIN_ICONS = { forest: "🌿", cafe: "☕", sakura: "🌸" };
+const SKIN_ICONS = { forest: ICONS.leaf, cafe: ICONS.coffee, sakura: ICONS.blossom };
 
-const SRS_ICONS = ["🌱", "🌿", "🌸", "🌳", "🌲", "👑"];
+const SRS_ICONS = [ICONS.seed, ICONS.leaf, ICONS.blossom, ICONS.tree, ICONS.pine, ICONS.crown];
 const SRS_DAYS = [0, 1, 3, 7, 14, 30];
 
 const SEARCH_SCOPE_LABELS = {
@@ -33,14 +33,14 @@ const SEP_PREFIX_RE = /^(zurück|zusammen|weiter|vorbei|heraus|herein|hinauf|hin
 const STRONG_A_UMLAUT_RE = /^(fahren|fallen|fangen|graben|halten|laden|lassen|laufen|raten|schlafen|schlagen|tragen|wachsen|waschen)$/i;
 
 const ACHIEVEMENTS = [
-  { id: "first_10", ico: "🌱", title: "Erste Wurzeln", desc: "10 Wörter gekonnt", reward: "+2 ❤️ Herzen" },
-  { id: "streak_3", ico: "🦔", title: "Stammgast (3 Tage)", desc: "3 Tage in Folge geübt", reward: "🦔 Garten-Igel erscheint!" },
-  { id: "master_50", ico: "🐟", title: "Wortschatz-Profi", desc: "50 Wörter gekonnt", reward: "✨ Goldener Koi im Teich!" },
-  { id: "master_150", ico: "👑", title: "Wort-Meister", desc: "150 Wörter gekonnt", reward: "+10 ❤️ Herzen" },
-  { id: "artikel_ass", ico: "⛲", title: "Artikel-Ass", desc: "10/10 perfekt bei Der/Die/Das", reward: "✨ Goldener Brunnen-Glanz!" },
-  { id: "spell_champ", ico: "✍️", title: "Rechtschreib-Ass", desc: "Buchstabier-Duell ohne Fehler", reward: "+5 ❤️ Herzen" },
-  { id: "star_catcher", ico: "🌠", title: "Sternenfänger", desc: "Tippe eine Sternschnuppe bei Nacht", reward: "+5 ❤️ Herzen" },
-  { id: "garden_lover", ico: "🦆", title: "Teich-Freund", desc: "8+ Blumen oder Deko im Garten", reward: "🦆 Entenfamilie im Teich!" },
+  { id: "first_10", ico: ICONS.seed, title: "Erste Wurzeln", desc: "10 Wörter gekonnt", reward: "+2 ❤️ Herzen" },
+  { id: "streak_3", ico: ICONS.hedgehog, title: "Stammgast (3 Tage)", desc: "3 Tage in Folge geübt", reward: "🦔 Garten-Igel erscheint!" },
+  { id: "master_50", ico: ICONS.fish, title: "Wortschatz-Profi", desc: "50 Wörter gekonnt", reward: "✨ Goldener Koi im Teich!" },
+  { id: "master_150", ico: ICONS.crown, title: "Wort-Meister", desc: "150 Wörter gekonnt", reward: "+10 ❤️ Herzen" },
+  { id: "artikel_ass", ico: ICONS.fountain, title: "Artikel-Ass", desc: "10/10 perfekt bei Der/Die/Das", reward: "✨ Goldener Brunnen-Glanz!" },
+  { id: "spell_champ", ico: ICONS.writingHand, title: "Rechtschreib-Ass", desc: "Buchstabier-Duell ohne Fehler", reward: "+5 ❤️ Herzen" },
+  { id: "star_catcher", ico: ICONS.shootingStar, title: "Sternenfänger", desc: "Tippe eine Sternschnuppe bei Nacht", reward: "+5 ❤️ Herzen" },
+  { id: "garden_lover", ico: ICONS.duck, title: "Teich-Freund", desc: "8+ Blumen oder Deko im Garten", reward: "🦆 Entenfamilie im Teich!" },
 ];
 
 // Daily Missions: The ONLY source of 🌱 Seeds, plus +2 ❤️ each!
@@ -55,7 +55,7 @@ const INFO_GUIDES = {
     title: "ℹ️ Wörterbuch & Leisten",
     rows: [
       ["📻 / 🎛️", "<strong>Podcast-Modus:</strong> Spielt Wörter & Sätze endlos ab · <strong>🎛️</strong> öffnet Playlist, Umfang & 🔀 Mischen."],
-      ["⚙️", "<strong>Schnell-Menü:</strong> 🐇/🐢 Tempo · 🌗/☀️/🌙 Design · 👉/👈 Hand · 🌿/☕/🌸 Skin · 📊 Stand & Einstellungen."],
+      [ICONS.gear, "<strong>Schnell-Menü:</strong> 🐇/🐢 Tempo · 🌗/☀️/🌙 Design · 👉/👈 Hand · 🌿/☕/🌸 Skin · 📊 Stand & Einstellungen."],
       ["🔍 ▾ · 🕒", "<strong>Suchbereich:</strong> Tippe 🔍▾ für <em>Wort / Satz / Bedeutung</em> · <strong>🕒</strong> zeigt deine letzten 30 Suchen."],
       ["✨ / 🎲", "<strong>Spotlight:</strong> Zeigt ein Zufallswort zum Entdecken · 🎲 würfelt ein neues."],
       ["🎚️ · ☐/☑", "<strong>Filter-Dock:</strong> <em>Alle ▾</em> (der/die/das/Verb/sein/sich/+Präp.), Niveaus/Einheiten & <strong>☐/☑ Mehrfachauswahl</strong>."],
@@ -80,14 +80,14 @@ const INFO_GUIDES = {
       ["🔀 / 🎯", "<strong>Satz-Umbau & Detektiv</strong> (3 Variationen) · <strong>Grammatik- & Redemittel-Blitz</strong> (Kasus, Lücken, Alltag)."],
       ["⚡ / 🔗", "<strong>Stammformen-Sprint</strong> (Präsens/Prät./hat-ist) · <strong>Verben + Präpositionen</strong> (Akkusativ vs. Dativ)."],
       ["🎙️ / 📖", "<strong>Phonetik Echo-Studio</strong> für Aussprache-Kontraste · <strong>📖 Kurz-Spickzettel</strong> zum schnellen Nachschlagen."],
-      ["📓", "<strong>Vokabelheft (AN/AUS):</strong> In 🎚️ mischst du automatisch erkannte Sätze aus deiner Wortliste dazu."],
+      [ICONS.notebook, "<strong>Vokabelheft (AN/AUS):</strong> In 🎚️ mischst du automatisch erkannte Sätze aus deiner Wortliste dazu."],
       ["🎁 ❤️ · 🎯", "<strong>Belohnungen:</strong> Bis zu +1 ❤️ pro Spiel täglich · <strong>🎯 Tages-Missionen</strong> geben <strong>🌱 Samen</strong> · 🏆 Abzeichen."],
     ],
   },
   garden: {
     title: "ℹ️ Der Lebendige Wörter-Garten",
     rows: [
-      ["🎓", "<strong>Pflege durch Wissen:</strong> Tippe Katze, Blume oder Napf → schnelle Blase für 1 Frage (nach 3 Versuchen klappt es!)."],
+      [ICONS.graduate, "<strong>Pflege durch Wissen:</strong> Tippe Katze, Blume oder Napf → schnelle Blase für 1 Frage (nach 3 Versuchen klappt es!)."],
       ["🌅 ☀️ 🌙", "<strong>3 Mahlzeiten:</strong> Katzen brauchen Morgen-, Nachmittags- & Abend-Futter! 1 Tag ohne = welke Blume/traurig · 2 Tage = 🏠 heim."],
       ["❤️ / 🌱", "<strong>❤️ Herzen</strong> adoptieren neue Katzen (30 ❤️) · <strong>🌱 Samen</strong> pflanzen Wort-Blumen (⏳ 2 T.) & Spielzeug (♾️)."],
       ["🐾 / 🎵", "<strong>🐾 Katzen-Haus</strong> (inkl. 5/5 Rückhol-Challenge) · <strong>🎵</strong> Garten-Musikbox · <strong>🌤️</strong> Wetter · <strong>🧹</strong> Putzen · <strong>⛶</strong> Vollbild."],
@@ -830,21 +830,21 @@ function applyAppearance() {
   themeColorMeta.setAttribute("content", THEME_META_COLORS[eff] || "#1a5840");
 
   if (qsSpeedBtn) {
-    qsSpeedBtn.textContent = state.slowMode ? "🐢" : "🐇";
+    qsSpeedBtn.textContent = state.slowMode ? ICONS.turtle : ICONS.rabbit;
     qsSpeedBtn.classList.toggle("slow", state.slowMode);
   }
   if (qsThemeBtn) {
-    qsThemeBtn.textContent = state.themeMode === "auto" ? "🌗" : state.themeMode === "night" ? "🌙" : "☀️";
+    qsThemeBtn.textContent = state.themeMode === "auto" ? ICONS.halfMoon : state.themeMode === "night" ? ICONS.moon : ICONS.sun;
   }
   if (qsHandBtn) {
-    qsHandBtn.textContent = state.hand === "left" ? "👈" : "👉";
+    qsHandBtn.textContent = state.hand === "left" ? ICONS.pointLeft : ICONS.pointRight;
   }
   if (qsSkinBtn) {
     const activeSkin = LIGHT_SKINS.includes(state.themeMode) ? state.themeMode : (state.lastLightTheme || "forest");
-    qsSkinBtn.textContent = SKIN_ICONS[activeSkin] || "🌿";
+    qsSkinBtn.textContent = SKIN_ICONS[activeSkin] || ICONS.leaf;
   }
   if (qsDefLangBtn) {
-    qsDefLangBtn.textContent = state.defLang === "en" ? "EN" : state.defLang === "both" ? "🌐" : "中";
+    qsDefLangBtn.textContent = state.defLang === "en" ? "EN" : state.defLang === "both" ? ICONS.globe : "中";
     qsDefLangBtn.classList.toggle("active", state.defLang !== "zh");
   }
 
@@ -945,7 +945,7 @@ function renderDailyQuests() {
     if (done) doneCount++;
     return `
       <div class="quest-row ${done ? "done" : ""}">
-        <span>${done ? "✅" : "⬜"} ${def.label}</span>
+        <span>${done ? ICONS.check : ICONS.whiteSquare} ${def.label}</span>
         <span class="quest-prog">${val}/${def.target} · ${def.rewardTxt}</span>
       </div>
     `;
@@ -960,7 +960,7 @@ function renderAchievements() {
   achieveBody.innerHTML = `<div class="achieve-list">${ACHIEVEMENTS.map((a) => {
     const done = Boolean(unlocked[a.id]);
     if (done) unlockedCnt++;
-    return `<div class="achieve-item ${done ? "unlocked" : ""}"><span class="ach-ico">${done ? a.ico : "🔒"}</span><div class="ach-body"><strong>${a.title}</strong><span>${a.desc}</span><span class="ach-reward">${done ? "✅ Freigeschaltet · " : "🎁 "}${a.reward}</span></div></div>`;
+    return `<div class="achieve-item ${done ? "unlocked" : ""}"><span class="ach-ico">${done ? a.ico : ICONS.lock}</span><div class="ach-body"><strong>${a.title}</strong><span>${a.desc}</span><span class="ach-reward">${done ? "✅ Freigeschaltet · " : "🎁 "}${a.reward}</span></div></div>`;
   }).join("")}</div>`;
   if (achieveCountTxt) achieveCountTxt.textContent = `${unlockedCnt}/${ACHIEVEMENTS.length}`;
 }
@@ -1011,7 +1011,7 @@ function claimDailyGameReward(gameKey) {
   return true;
 }
 
-function recordDailyPractice(wordLabel = "", actionEmoji = "✅") {
+function recordDailyPractice(wordLabel = "", actionEmoji = ICONS.check) {
   const today = dateKeyOffset(0);
   const d = state.progress.daily;
   if (d.date !== today) { d.date = today; d.count = 0; }
@@ -1312,7 +1312,7 @@ function formatMultiFilterSummary(filters, units, posList, isMulti) {
     } else if (uAct.length > 1) {
       parts.push(`${uAct.length} Einh.`);
     } else {
-      parts.push(fAct.map((f) => f === "STAR" ? "⭐" : f === "AGAIN" ? "🔁" : f).join("+"));
+      parts.push(fAct.map((f) => f === "STAR" ? ICONS.star : f === "AGAIN" ? ICONS.repeat : f).join("+"));
     }
   }
   if (pAct.length) {
@@ -1346,7 +1346,7 @@ function attachMultiToggleBtn(rowEl, getMulti, setMulti) {
   }
   const on = getMulti();
   btn.classList.toggle("active", on);
-  btn.textContent = on ? "☑️" : "⬜";
+  btn.textContent = on ? ICONS.ballotBox : ICONS.whiteSquare;
   return btn;
 }
 
@@ -1355,7 +1355,7 @@ function applyRowChipClasses(rowEl, dataAttr, activeFilters, isMulti, posOpen = 
   const multiBtn = rowEl.querySelector(".multi-btn");
   if (multiBtn) {
     multiBtn.classList.toggle("active", Boolean(isMulti));
-    multiBtn.textContent = isMulti ? "☑️" : "⬜";
+    multiBtn.textContent = isMulti ? ICONS.ballotBox : ICONS.whiteSquare;
   }
   rowEl.querySelectorAll(`.chip[data-${dataAttr}]`).forEach((c) => {
     const val = c.dataset[dataAttr];
@@ -1716,7 +1716,7 @@ function resetEchoState() {
   if (lastEchoUrl) { URL.revokeObjectURL(lastEchoUrl); lastEchoUrl = null; }
   isRecording = false;
   lastEchoTarget = "word";
-  cardRecordBtn.classList.remove("recording"); cardRecordBtn.textContent = "🎤";
+  cardRecordBtn.classList.remove("recording"); cardRecordBtn.textContent = ICONS.mic;
   echoPlaySelfBtn.classList.add("hidden"); echoReplayBtn.classList.add("hidden"); echoStatusEl.classList.add("hidden");
 }
 
@@ -1782,7 +1782,7 @@ async function toggleEchoRecording() {
       const finalMime = recorder.mimeType || recMimeType || "audio/mp4";
       if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
       setAudioSessionType("playback");
-      cardRecordBtn.classList.remove("recording"); cardRecordBtn.textContent = "🎤";
+      cardRecordBtn.classList.remove("recording"); cardRecordBtn.textContent = ICONS.mic;
       audioSessionPrimed = false;
       if (sfxCtx && sfxCtx.state !== "running") sfxCtx.resume().catch(() => {});
 
@@ -1797,7 +1797,7 @@ async function toggleEchoRecording() {
     };
 
     isRecording = true; recorder.start(200); haptic(15);
-    cardRecordBtn.classList.add("recording"); cardRecordBtn.textContent = "⏹️";
+    cardRecordBtn.classList.add("recording"); cardRecordBtn.textContent = ICONS.stop;
     echoStatusEl.classList.remove("hidden");
     echoStatusEl.textContent = lastEchoTarget === "ex" ? "🎙️ Satz sprechen! (⏹️ Stopp)" : "🎙️ Wort sprechen! (⏹️ Stopp)";
     recAutoStopTimer = setTimeout(() => { if (isRecording && mediaRecorder) mediaRecorder.stop(); }, 30000);
@@ -1884,7 +1884,7 @@ function renderPodcastQueueUI() {
     `;
     btn.addEventListener("click", () => {
       playSfx("tap");
-      state.podcastIdx = i; state.podcastPaused = false; podPlayPauseBtn.textContent = "⏸️";
+      state.podcastIdx = i; state.podcastPaused = false; podPlayPauseBtn.textContent = ICONS.pause;
       if (!state.podcastRunning) {
         state.podcastRunning = true; podcastBar.classList.remove("hidden"); topPodcastBtn.classList.add("active");
       }
@@ -1950,7 +1950,7 @@ function toggleGlobalPodcast() {
   state.podcastRunning = true; state.podcastPaused = false;
   const myRun = ++state.podcastRunId;
   podcastBar.classList.remove("hidden"); topPodcastBtn.classList.add("active");
-  podPlayPauseBtn.textContent = "⏸";
+  podPlayPauseBtn.textContent = ICONS.pause;
   runPodcastLoop(myRun);
 }
 
@@ -2177,7 +2177,7 @@ function renderDictionary() {
     const isStar = Boolean(state.progress.stars[item.id]);
     const isAgain = Boolean(state.progress.again[item.id]);
     const srsStage = getSrsStage(item.id);
-    const statusIcon = isAgain ? "🔁" : srsStage > 0 ? SRS_ICONS[srsStage] : "";
+    const statusIcon = isAgain ? ICONS.repeat : srsStage > 0 ? SRS_ICONS[srsStage] : "";
 
     const card = document.createElement("article");
     card.className = `word-card g-${item.g}`;
@@ -2186,7 +2186,7 @@ function renderDictionary() {
         <div class="wc-word">${renderGermanWordHtml(item)}${renderAnatomyHtml(item) || renderVerbMetaHtml(item)}</div>
         <div class="wc-badges">
           <span class="lvl-unit-pill">${item.lvl}${item.u ? ` · ${escapeHtml(formatUnitLabel(item.u))}` : ""}</span>
-          <button class="star-btn ${isStar ? "starred" : ""}" aria-label="Merken">${isStar ? "★" : "☆"}</button>
+          <button class="star-btn ${isStar ? "starred" : ""}" aria-label="Merken">${isStar ? ICONS.starFilled : ICONS.starOutline}</button>
         </div>
       </div>
       ${getWordDefText(item) ? `<div class="wc-zh">${escapeHtml(getWordDefText(item))}</div>` : ""}
@@ -2210,7 +2210,7 @@ function renderDictionary() {
     card.querySelector(".star-btn").addEventListener("click", (e) => {
       playSfx("tap"); toggleStar(item.id);
       const nowStar = Boolean(state.progress.stars[item.id]);
-      e.currentTarget.textContent = nowStar ? "★" : "☆";
+      e.currentTarget.textContent = nowStar ? ICONS.starFilled : ICONS.starOutline;
       e.currentTarget.classList.toggle("starred", nowStar);
     });
     bindTransToggles(card);
@@ -2317,7 +2317,7 @@ function syncLesenViewClasses() {
     if (packResultProg) packResultProg.textContent = `${pos + 1} / ${total}`;
     if (packNextCtaLabel) packNextCtaLabel.textContent = isLast ? "Nächstes Pack" : "Nächste Karte";
     if (packNextCtaBtn && packNextCtaBtn.firstElementChild) {
-      packNextCtaBtn.firstElementChild.textContent = isLast ? "🎁" : "✨";
+      packNextCtaBtn.firstElementChild.textContent = isLast ? ICONS.gift : ICONS.sparkles;
     }
   }
 }
@@ -2355,8 +2355,8 @@ function getAvailablePackThemes() {
     { key: "A1", title: "Niveau A1", badge: "A1", count: state.vocab.filter((v) => v.lvl === "A1").length },
     { key: "A2", title: "Niveau A2", badge: "A2", count: state.vocab.filter((v) => v.lvl === "A2").length },
     { key: "B1", title: "Niveau B1", badge: "B1", count: state.vocab.filter((v) => v.lvl === "B1").length },
-    { key: "STAR", title: "Merkliste", badge: "⭐", count: Object.keys(state.progress.stars).length },
-    { key: "AGAIN", title: "Noch mal", badge: "🔁", count: Object.keys(state.progress.again).length },
+    { key: "STAR", title: "Merkliste", badge: ICONS.star, count: Object.keys(state.progress.stars).length },
+    { key: "AGAIN", title: "Noch mal", badge: ICONS.repeat, count: Object.keys(state.progress.again).length },
   ].filter((d) => d.count > 0);
 }
 
@@ -2542,7 +2542,7 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
     deckCounterEl.textContent = "0/0"; studyCardEl.className = "study-card";
     cardLevelEl.textContent = "—";
     cardGenderEl.textContent = ""; cardGenderEl.className = "gender-tag hidden";
-    cardSrsDotEl.textContent = "🌱"; cardMemoryPillEl.classList.add("hidden");
+    cardSrsDotEl.textContent = ICONS.seed; cardMemoryPillEl.classList.add("hidden");
     cardWordEl.innerHTML = `<span class="headword">Leer 🌱</span>`;
     cardAnatomyEl.innerHTML = ""; cardWordEl.classList.remove("hidden");
     blindHintEl.classList.add("hidden"); cardAnswerEl.classList.add("hidden"); revealBtn.classList.add("hidden");
@@ -2602,7 +2602,7 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
   } else cardMemoryPillEl.classList.add("hidden");
 
   const isStar = Boolean(state.progress.stars[item.id]);
-  cardStarBtn.textContent = isStar ? "★" : "☆";
+  cardStarBtn.textContent = isStar ? ICONS.starFilled : ICONS.starOutline;
   cardStarBtn.classList.toggle("starred", isStar);
 
   const cardDef = getWordDefText(item);
@@ -2710,7 +2710,7 @@ async function startPackAutoPlay() {
   const myRun = ++packAutoRunId;
   if (packAutoPlayBtn) {
     packAutoPlayBtn.classList.add("running");
-    packAutoPlayBtn.textContent = "⏹️";
+    packAutoPlayBtn.textContent = ICONS.stop;
   }
 
   while (packAutoRunning && myRun === packAutoRunId && state.inPackCeremony) {
@@ -2760,11 +2760,11 @@ function advancePackCeremony(gradeKind = null, keepPackAuto = false) {
   if (gradeKind === "again") {
     state.progress.again[item.id] = true; delete state.progress.known[item.id];
     updateSrs(item.id, false); playSfx("swipeAgain"); haptic(10);
-    recordDailyPractice(item.w, "🔁");
+    recordDailyPractice(item.w, ICONS.repeat);
   } else if (gradeKind === "known") {
     state.progress.known[item.id] = true; delete state.progress.again[item.id];
     updateSrs(item.id, true); playSfx("swipeGood"); haptic(14);
-    recordDailyPractice(item.w, "✅");
+    recordDailyPractice(item.w, ICONS.check);
   }
 
   state.revealed = false;
@@ -2806,11 +2806,11 @@ function markCard(kind, animateEnter = false) {
   if (kind === "again") {
     state.progress.again[item.id] = true; delete state.progress.known[item.id];
     updateSrs(item.id, false); playSfx("swipeAgain"); haptic(10);
-    recordDailyPractice(item.w, "🔁");
+    recordDailyPractice(item.w, ICONS.repeat);
   } else {
     state.progress.known[item.id] = true; delete state.progress.again[item.id];
     updateSrs(item.id, true); playSfx("swipeGood"); haptic(14);
-    recordDailyPractice(item.w, "✅");
+    recordDailyPractice(item.w, ICONS.check);
   }
   stepCard(1, animateEnter);
 }
@@ -2927,7 +2927,7 @@ async function startAutoShadow() {
   pausePodcastIfRunning(); resetEchoState();
   state.shadowRunning = true;
   const myRun = ++state.shadowRunId;
-  autoShadowBtn.classList.add("running"); autoShadowBtn.textContent = "⏹️";
+  autoShadowBtn.classList.add("running"); autoShadowBtn.textContent = ICONS.stop;
   shadowStatusEl.classList.remove("hidden");
 
   while (state.shadowRunning && myRun === state.shadowRunId) {
@@ -3416,7 +3416,7 @@ closePodcastModalBtn.addEventListener("click", () => { podcastModal.classList.ad
 podPlayPauseBtn.addEventListener("click", () => {
   playSfx("tap");
   state.podcastPaused = !state.podcastPaused;
-  podPlayPauseBtn.textContent = state.podcastPaused ? "▶" : "⏸";
+  podPlayPauseBtn.textContent = state.podcastPaused ? "▶" : ICONS.pause;
   if (state.podcastPaused) {
     podcastPlaySeq++;
     abortElementPlay(podcastPlayer);
@@ -3830,7 +3830,7 @@ if (practiceToolsExpandBtn && practiceToolsMore && practiceToolsBar) {
     playSfx("tap");
     const open = practiceToolsMore.classList.toggle("hidden") === false;
     practiceToolsBar.classList.toggle("expanded", open);
-    practiceToolsExpandBtn.textContent = open ? "⬅️" : "➡️";
+    practiceToolsExpandBtn.textContent = open ? ICONS.arrowLeft : ICONS.arrowRight;
   });
   // Collapse the extra tools when clicking anywhere outside the toolbar (like the filter dock)
   document.addEventListener("click", (e) => {
@@ -3838,7 +3838,7 @@ if (practiceToolsExpandBtn && practiceToolsMore && practiceToolsBar) {
     if (practiceToolsBar.contains(e.target)) return;
     practiceToolsMore.classList.add("hidden");
     practiceToolsBar.classList.remove("expanded");
-    practiceToolsExpandBtn.textContent = "➡️";
+    practiceToolsExpandBtn.textContent = ICONS.arrowRight;
   });
 }
 
