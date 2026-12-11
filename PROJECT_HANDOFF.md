@@ -107,6 +107,14 @@ D:\d_other\mein-woerterbuch\
 - **Pass 2 (deferred)**: template literals like `` `📢 ${msg}` `` and `app.css` pseudo-element emojis (11 distinct, decorative) stay hardcoded for now.
 - **AGENTS.md privacy**: now gitignored + untracked (commit `33f33a4`) — stays local-only, never pushed to the public repo.
 
+## 7.5 Design Audit — All Batches Complete (Lab, 2026-12-12)
+- **Tracker**: `DESIGN_AUDIT.md` holds all 10 findings + status. Batches 1–4 applied to `app.css`; 9 of 10 items ✅, #2 (border-radius migration) 🟡 partial by design (tokens exist, per-component migration optional).
+- **Batch 1**: design tokens in `:root` (radius, z-scale, warn, on-accent) + global `:focus-visible` ring.
+- **Batch 2**: shared icon-button base (grouped selectors, no HTML/JS changes) — fixes the user-reported emoji centering (3 classes were missing `line-height:1; padding:0`), adds invisible 44×44px tap areas via `::after`, uniform `:active` press scale.
+- **Batch 3**: z-index mapped onto a 9-token documented layer scale (`--z-bar` → `--z-toast`); internal component stacking values intentionally stay literal; only number changed app-wide: podcast-bar 23→24.
+- **Batch 4**: 7 near-duplicate warn palettes → `--warn-bg/ink/border`; 5 accent buttons' `#ffffff` → `--on-accent`; night-theme overrides untouched (higher specificity, still win).
+- **Sanity checks passed**: brace balance 713/713, no undefined CSS vars (JS-set runtime vars excluded), server serves fresh CSS, phone preview verified.
+
 ## 8. 💡 Rock's Suggestions
 - **Pass 2 icons**: migrate template-literal emojis once a stable pattern is agreed (low risk, mechanical).
 - **File splitting**: extract shared helpers (e.g. toast/notify, storage wrapper) into a `shared.js` only when duplication actually hurts — icons.js proved the pattern works.
