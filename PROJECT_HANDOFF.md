@@ -105,7 +105,7 @@ D:\d_other\mein-woerterbuch\
 - **Done**: `icons.js` created with 85 icon entries (single source of truth). `<script src="./icons.js">` added to `index.html` before `app.js`. **205 standalone-quoted emoji replacements** migrated to `ICONS.xxx` across 5 files: app.js (66), garden.js (66), grammar.js (39), garden_art.js (28), lesen_pack.js (6). `node --check` passed on all files; server + preview verified.
 - **Migration rules used**: only standalone quoted strings migrated (e.g. `ico: "🌱"` → `ico: ICONS.seed`); embedded decorations inside longer text (e.g. `"+2 ❤️ Herzen"`) and comments left as-is; `⏸`/`⏸️` unified to `ICONS.pause` (with VS16).
 - **Pass 2 (deferred)**: template literals like `` `📢 ${msg}` `` and `app.css` pseudo-element emojis (11 distinct, decorative) stay hardcoded for now.
-- **AGENTS.md privacy**: now gitignored + untracked (commit `33f33a4`) — stays local-only, never pushed to the public repo.
+- **AGENTS.md**: was gitignored for privacy (commit `33f33a4`), but re-added to the repo on 2026-12-12 by Zhigang's decision — no embarrassment, no separate backup repo needed. `.gitignore` is now empty.
 
 ## 7.5 Design Audit — All Batches Complete (Lab, 2026-12-12)
 - **Tracker**: `DESIGN_AUDIT.md` holds all 10 findings + status. Batches 1–4 applied to `app.css`; 9 of 10 items ✅, #2 (border-radius migration) 🟡 partial by design (tokens exist, per-component migration optional).
