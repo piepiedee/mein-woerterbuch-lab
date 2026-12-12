@@ -75,6 +75,7 @@ const ICONS = {
 
   /* --- Objects & UI --- */
   party: "🎉",
+  lab: "🧪", // lab build badge (index.html .lab-badge keeps its own copy; HTML can't read JS constants)
   repeat: "🔁",
   shuffle: "🔀",
   yarn: "🧶",
