@@ -115,6 +115,12 @@ D:\d_other\mein-woerterbuch\
 - **Batch 4**: 7 near-duplicate warn palettes → `--warn-bg/ink/border`; 5 accent buttons' `#ffffff` → `--on-accent`; night-theme overrides untouched (higher specificity, still win).
 - **Sanity checks passed**: brace balance 713/713, no undefined CSS vars (JS-set runtime vars excluded), server serves fresh CSS, phone preview verified.
 
+## 7.6 Lab Ops & Sanity Upgrade (2026-12-12)
+- **Rule 7 upgraded**: before serving, must take a headless-Edge screenshot of `preview.html` and visually inspect it (`view_images`), not just code-level checks. Screenshots live in `screenshots/` (gitignored), kept 3 days, older ones deleted. Edge needs an **absolute path** for `--screenshot` (relative paths silently fail).
+- **Windows curl TLS quirk**: with Clash/proxy active, `curl` to https hosts can fail with `CRYPT_E_REVOCATION_OFFLINE` (revocation server unreachable) and return an EMPTY body — which can masquerade as "content missing". Fix for checks: `curl --ssl-no-revoke`. `git push` is unaffected.
+- **Lab Pages sync (Option A, user-approved)**: lab repo's GitHub Pages serves `main`, but all work lives on `bionic/preview`. Fixed by `git push lab bionic/preview:main` (fast-forward). Deployed site verified to contain 🧪 badge + audit tokens. **Habit**: at milestones, sync `bionic/preview` → lab `main` when the live lab site should update; stable `origin` repo untouched.
+- **Latest lab commits**: `17bf6ea` (rule 7 absolute-path note), `e17239b` (rule 7 screenshot self-check).
+
 ## 8. 💡 Rock's Suggestions
 - **Pass 2 icons**: migrate template-literal emojis once a stable pattern is agreed (low risk, mechanical).
 - **File splitting**: extract shared helpers (e.g. toast/notify, storage wrapper) into a `shared.js` only when duplication actually hurts — icons.js proved the pattern works.
