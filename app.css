@@ -22,26 +22,26 @@
 
   --der: #1a67b8;
   --der-bg: #e3f0fd;
-  --der-card: linear-gradient(135deg, #ffffff 30%, #eaf3fe 100%);
+  --der-card: #eaf3fe; /* flat tint — color is information, gradient was noise (design batch 1) */
   --der-border: #c5defa;
 
   --die: #c23342;
   --die-bg: #fde9eb;
-  --die-card: linear-gradient(135deg, #ffffff 30%, #fdeef0 100%);
+  --die-card: #fdeef0;
   --die-border: #f7c7cd;
 
   --das: #1b7a46;
   --das-bg: #e2f5ea;
-  --das-card: linear-gradient(135deg, #ffffff 30%, #e9f8ef 100%);
+  --das-card: #e9f8ef;
   --das-border: #bce8cf;
 
   /* Distinct Warm Plum/Violet for Non-Nouns (Zero confusion with der/die/das!) */
   --other: #6d4c9c;
   --other-bg: #f1ebf9;
-  --other-card: linear-gradient(135deg, #ffffff 30%, #f7f3fc 100%);
+  --other-card: #f7f3fc;
   --other-border: #dfd2f2;
 
-  --spot-grad: linear-gradient(135deg, #ffffff 0%, #f1f8f4 100%);
+  --spot-grad: #eef4ef;
   --nav-pill-bg: rgba(255, 255, 255, 0.88);
   --nav-pill-border: rgba(255, 255, 255, 0.96);
   --nav-pill-ink: #4b453d;
@@ -197,12 +197,12 @@ html[data-fsh="lg"] { --fs-hint: 0.84rem; }
   --accent-soft: #f7e6d6;
   --accent-ink: #6e3918;
 
-  --der-card: linear-gradient(135deg, #fffcf7 30%, #eaf2fc 100%);
-  --die-card: linear-gradient(135deg, #fffcf7 30%, #fcecef 100%);
-  --das-card: linear-gradient(135deg, #fffcf7 30%, #e9f6ee 100%);
-  --other-card: linear-gradient(135deg, #fffcf7 30%, #f6effb 100%);
+  --der-card: #eaf2fc;
+  --die-card: #fcecef;
+  --das-card: #e9f6ee;
+  --other-card: #f6effb;
 
-  --spot-grad: linear-gradient(135deg, #fffcf7 0%, #faede0 100%);
+  --spot-grad: #faede0;
   --nav-pill-bg: rgba(255, 252, 247, 0.88);
   --nav-pill-border: rgba(255, 252, 247, 0.96);
   --nav-pill-ink: #5a4234;
@@ -225,12 +225,12 @@ html[data-fsh="lg"] { --fs-hint: 0.84rem; }
   --accent-soft: #fbe7ee;
   --accent-ink: #8a2c48;
 
-  --der-card: linear-gradient(135deg, #ffffff 30%, #ebf3fe 100%);
-  --die-card: linear-gradient(135deg, #ffffff 30%, #fdebef 100%);
-  --das-card: linear-gradient(135deg, #ffffff 30%, #eaf8f0 100%);
-  --other-card: linear-gradient(135deg, #ffffff 30%, #f6f0fb 100%);
+  --der-card: #ebf3fe;
+  --die-card: #fdebef;
+  --das-card: #eaf8f0;
+  --other-card: #f6f0fb;
 
-  --spot-grad: linear-gradient(135deg, #ffffff 0%, #fdf0f4 100%);
+  --spot-grad: #fdf0f4;
   --nav-pill-bg: rgba(255, 255, 255, 0.88);
   --nav-pill-border: rgba(255, 255, 255, 0.96);
   --nav-pill-ink: #59434d;
@@ -255,25 +255,25 @@ html[data-fsh="lg"] { --fs-hint: 0.84rem; }
 
   --der: #6cb4ff;
   --der-bg: rgba(74, 158, 255, 0.22);
-  --der-card: linear-gradient(135deg, #1e232b 25%, #192b3f 100%);
+  --der-card: #1a2a3c;
   --der-border: rgba(108, 180, 255, 0.36);
 
   --die: #ff7a85;
   --die-bg: rgba(255, 102, 117, 0.22);
-  --die-card: linear-gradient(135deg, #1e232b 25%, #372027 100%);
+  --die-card: #301f26;
   --die-border: rgba(255, 122, 133, 0.36);
 
   --das: #5fe097;
   --das-bg: rgba(72, 214, 134, 0.22);
-  --das-card: linear-gradient(135deg, #1e232b 25%, #193126 100%);
+  --das-card: #1a2c24;
   --das-border: rgba(95, 224, 151, 0.36);
 
   --other: #c5a3f5;
   --other-bg: rgba(186, 146, 248, 0.2);
-  --other-card: linear-gradient(135deg, #1e232b 25%, #2a2238 100%);
+  --other-card: #262033;
   --other-border: rgba(197, 163, 245, 0.34);
 
-  --spot-grad: linear-gradient(135deg, #1f2630 0%, #192b26 100%);
+  --spot-grad: #1c282b;
   --nav-pill-bg: rgba(34, 41, 52, 0.84);
   --nav-pill-border: rgba(255, 255, 255, 0.18);
   --nav-pill-ink: #e2e8f0;
@@ -945,7 +945,7 @@ html[data-hand="left"] .nav-search-pill { order: -1; }
   pointer-events: none;
 }
 
-/* ==================== SPOTLIGHT & TINTED ARTICLE GRADIENT CARDS ==================== */
+/* ==================== SPOTLIGHT & FLAT TINTED ARTICLE CARDS ==================== */
 .spotlight-card { background: var(--spot-grad); border: 1.5px solid var(--border); border-radius: var(--radius-card); padding: var(--card-pad); margin-bottom: var(--gap-sm); box-shadow: var(--shadow); }
 .spotlight-card.g-der { background: var(--der-card); border-color: var(--der-border); }
 .spotlight-card.g-die { background: var(--die-card); border-color: var(--die-border); }

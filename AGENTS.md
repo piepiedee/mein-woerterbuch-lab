@@ -1,12 +1,16 @@
-我是编程和 Git 零基础的 Windows 11 用户，请用通俗大白话和我交流，遇到新专业术语用括号简单解释一句，给我的测试操作请写明具体怎么点。
+I'm a Windows 11 user with zero programming/Git background. Talk to me in plain English, explain new jargon briefly in parentheses, and give exact click-by-click steps for any test.
 
-【项目规则】
-1. 严禁全文读取 `vocab.json`、`grammar.json`、`csv/`、`audio/`（需要看数据结构时最多只读前 20 行）。
-2. 如果需要了解项目现状，先只读 `PROJECT_HANDOFF.md`。针对 `app.js` / `garden.js` 等大文件，只按关键词搜索和局部读取，不要整文件塞进上下文。
-3. 动手改代码前，先用3句话告诉我你打算改哪个文件、改什么逻辑，等我回复"好/改吧"再动手；一次只改一个小功能。
-4. 改完后告诉我如何在浏览器里做 30 秒验证，确认无误后再给我一句简短的中文 Commit 标题。
-5. 改完代码后，主动帮用户预览：自己确认/启动本地服务器（如 python -m http.server），并用应用内浏览器打开或强制刷新页面展示当前结果，不要让用户手动开 cmd 再开浏览器。
-6. 预览时始终用手机视图：打开 `preview.html`（390×844 手机外框，类似浏览器 DevTools 的设备模拟），不要用宽屏桌面视图直接展示 index.html。
-7. 上菜前先自检（sanity check）：给用户展示预览之前，必须先做简单检查——用 `node --check` 验证 JS 语法、用 curl 确认服务器提供的确实是最新修改的文件（不是旧缓存或错误目录）、抽查改动点已生效。**并且必须用无头 Edge 截图并亲自查看图片**（不能只做代码级检查）：`"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --window-size=390,844 --screenshot=<项目绝对路径>/screenshots/<名字>_<日期>.png http://localhost:8000/preview.html`（注意：必须用绝对路径，Edge 不认相对路径），然后用 view_images 亲眼确认渲染效果。截图统一存到项目 `screenshots/` 文件夹（已加入 .gitignore，不进 Git），**保留 3 天，超过 3 天的旧截图要删除**。确认无误后再展示，不要让用户当"试吃员"发现菜没熟。
-8. 任何可能触发系统弹窗/授权/登录窗口的命令（如 git 首次登录、防火墙、UAC 提示），执行前必须先告知用户：会出现什么窗口、是什么意思、需要点什么。严禁让用户在不知情的情况下"盲点授权"。
-9. 每完成一个功能/里程碑后，主动更新 `PROJECT_HANDOFF.md`：写入当前状态、关键决定、以及"💡 Rock 的建议"区（主动提议改进点供用户决定）。更新后提醒用户提交，保持交接文档始终最新。
+[Project Rules]
+1. Never read `vocab.json`, `grammar.json`, `csv/`, `audio/` in full (max first 20 lines if you need the structure).
+2. To understand project state, read `PROJECT_HANDOFF.md` first. For large files (`app.js`, `garden.js`), use keyword search + partial reads only — never stuff whole files into context.
+3. Before changing code: state in 3 sentences which file and what logic, then wait for my "go" before editing. One small feature at a time.
+4. After changes: tell me the 30-second browser verification, then give me a short English commit title.
+5. Preview proactively: start/verify the local server yourself (e.g. `python -m http.server`) and open it in the in-app browser. Never make me open cmd/browser manually.
+6. Always preview in phone view via `preview.html` (390×844 frame), never the wide desktop view of index.html.
+7. Sanity check before serving: `node --check` on JS, curl to confirm the server serves the latest file, spot-check the change took effect. Then take a headless-Edge screenshot and view it yourself with view_images (code checks alone are not enough): `"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --window-size=390,844 --screenshot=<ABSOLUTE project path>/screenshots/<name>_<date>.png http://localhost:8000/preview.html` (absolute paths only — Edge rejects relative ones). Store shots in `screenshots/` (gitignored), keep 3 days, delete older ones. Don't make me the taste-tester.
+8. Any command that may trigger a system dialog/auth/login window (first Git login, firewall, UAC): tell me first what window appears, what it means, and what to click. Never let me authorize blind.
+9. After each feature/milestone, update `PROJECT_HANDOFF.md` (current status, key decisions, "💡 Rock's Suggestions" section), then remind me to commit.
+10. Context Watchdog & Housekeeper:
+    - **Watch**: estimate current context size (rule of thumb: each file read/code edit/screenshot/long explanation ≈ +2–6k tokens; resets when the user compacts). At ~50k estimated, remind me at the next milestone that the handoff should be updated soon. At ~70k or after a big task, propose a "graduation": update `PROJECT_HANDOFF.md`, then suggest a fresh chat (old chats stay in the sidebar). Exact token count per the LM Studio UI; Rock's estimate is advisory.
+    - **Housekeep**: frequently loaded files (`AGENTS.md`, `PROJECT_HANDOFF.md`, `DESIGN_AUDIT.md`) must stay lean — decisions, guardrails, current state only, never full workbooks. Details (feature catalog, audit history, milestone details) belong in `CHANGELOG.md` (archive, read on demand). When updating the handoff: append notable changes to `CHANGELOG.md` §C Milestone Log, and trim completed/stale content out of the frequently loaded files.
+    - **`handoff` command**: when I type `handoff`, Rock performs a full handoff refresh — update `PROJECT_HANDOFF.md` (status, decisions, 💡 suggestions), append to `CHANGELOG.md` §C, slim any bloated frequently loaded file, then give me a English commit title.
