@@ -7,7 +7,7 @@
 - **Goal**: cozy, ad-free, privacy-first, mobile-first German learning web app (A1–B1): dictionary, 3D WebGL booster-pack flashcards with voice shadowing, grammar/dialogue trainer, pixel-art cat garden.
 - **Version**: `v7.6` (swipeable 3D Pack Carousel, Museum Card Timeline, expandable Lesen toolbar, iOS audio/keyboard fixes).
 - **Platform**: static GitHub Pages app — 100% HTML/CSS/vanilla JS, no React/npm/bundlers/paid APIs + local Python builder for JSON/MP3.
-- **Environment**: Windows 11, project path `D:\d_other\mein-woerterbuch_unsloth\`. Git: push to **`lab` remote only** (never `origin`), work on `bionic/preview`; at milestones sync live site via `git push lab bionic/preview:main`.
+- **Environment**: Windows 11, project path `D:\d_other\mein-woerterbuch-lab\` (git repo re-initialized here 2026-12-16, remote `lab` = `github.com/piepiedee/mein-woerterbuch-lab`). Git: push to **`lab` remote**, work on `bionic/preview`; at milestones sync live site via `git push lab bionic/preview:main`. Repo-local git email = noreply (`piepiedee@users.noreply.github.com`) — real Gmail triggers GH007 email-privacy push block.
 - **Coaching style**: plain English, explain jargon in parentheses, one small feature at a time.
 
 ## 2. Files & Load Order
