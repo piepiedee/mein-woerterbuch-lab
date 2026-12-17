@@ -41,9 +41,11 @@ Strict `<script>` order in `index.html`: **icons.js → app.js → garden_art.js
 ## 6. Recent Milestones (Lab, Dec 2026)
 - v7.6 complete; Icons Pass 1 done (205 emoji → `ICONS.xxx`); Design audit batches 1–4 done (tokens, icon-button base + 44px tap areas, z-scale, warn palette). Details in `CHANGELOG.md` §C.
 - Context experiment: 96k context + 1 slot verified working (`n_ctx_slot = 98304`); generation ~35–38 t/s at short context, ~29 t/s near 90k — start fresh chats for new topics (Rule 10).
+- **Test sweep harness** (2026-12-18): `tests/sweep.js` (Node 22 + CDP, zero-dep, real input events, 390×844) — Phase 1 (Stand + 5 modals + search + nav) **36/36 pass, 0 errors**. Run: `node tests/sweep.js` (needs server on :8000). Reports: `tests/reports/sweep_<date>.md|json`; progress tracker: `TEST_PLAN.md` §5.
 
 ## 7. 💡 Rock's Suggestions
 - **Pass 2 icons**: migrate template-literal emojis once a stable pattern is agreed (low risk, mechanical).
 - **File splitting**: extract shared helpers (`shared.js`) only when duplication actually hurts.
 - **Keep docs lean**: new details go to `CHANGELOG.md`, not this file.
 - **Pending**: design evaluation with the frontend-design skill (user approved installation).
+- **Sweep Phase 2** (TEST_PLAN §7): next modules Laut Lesen → Garten → Spiele → dictionary deep-dive. Swipes/canvas need `Input.dispatchTouchEvent` (mouse events won't fire the app's pointer/touch handlers). Beware: any outside tap auto-collapses open filter docks (app.js:3396) — tests must reopen docks before re-entering modals.
