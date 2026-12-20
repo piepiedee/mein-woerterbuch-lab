@@ -1561,6 +1561,10 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
   position: relative;
   z-index: 6;
 }
+/* Pack CTA row (▶️ auto-play + ✨ next) follows the hand setting,
+   same thumb-side pattern as .wc-actions.handed-actions */
+html[data-hand="left"] .pack-cta-row { justify-content: flex-start; }
+html[data-hand="right"] .pack-cta-row { justify-content: flex-end; }
 .pack-again-pill {
   flex: 0 0 46px;
   height: 46px;
@@ -2024,9 +2028,7 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
 
 .garden-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
 .garden-res.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: 1; }
-.garden-sub-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; }
-.season-pill { font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--bg-soft); color: var(--ink-2); border: 1px solid var(--border); }
-.garden-care-hint { font-size: 0.72rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 
 .res-pill { font-size: 0.76rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
 .res-pill.heart { background: var(--die-bg); color: var(--die); }
@@ -2133,7 +2135,6 @@ body.garden-fs .top-bar,
 body.garden-fs .bulletin-bar,
 body.garden-fs .podcast-bar,
 body.garden-fs .garden-top-bar,
-body.garden-fs .garden-sub-bar,
 body.garden-fs .garden-panel { display: none !important; }
 body.garden-fs .content { padding: 0 !important; overflow: visible !important; }
 body.garden-fs .garden-tab,

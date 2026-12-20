@@ -15,7 +15,6 @@
   const heartCountPill = document.getElementById("heartCountPill");
   const seedCountPill = document.getElementById("seedCountPill");
   const gardenWeatherPill = document.getElementById("gardenWeatherPill");
-  const gardenSeasonPill = document.getElementById("gardenSeasonPill");
   const panHintPill = document.getElementById("panHintPill");
   const gardenQuickBubble = document.getElementById("gardenQuickBubble");
   const exitFullscreenBtn = document.getElementById("exitFullscreenBtn");
@@ -610,7 +609,6 @@
 
     const env = G.resolveEnvironment(g.weatherMode, window.WB.isNight(), g.seasonMode || "auto", new Date(window.WB.nowMs()));
     gardenWeatherPill.textContent = env.label;
-    if (gardenSeasonPill) gardenSeasonPill.textContent = env.seasonLabel;
 
     const messCount = (g.messes || []).length;
     messCountBadge.textContent = String(messCount);
@@ -696,6 +694,37 @@
     return false;
   }
 
+  function makeBowlGoal(b) {
+    return {
+      type: "eat_bowl", bowlKey: b.key,
+      tx: Math.max(G.MEADOW_X + 12, b.cx + (Math.random() < 0.5 ? -10 : 10)),
+      ty: b.by + 2, actMode: "eat", holdTime: 5.5, speed: 25, diary: "Hat aus dem Futternapf gefressen",
+    };
+  }
+
+  // When a bowl gets filled, hungry cats (open meal slot, not already eating)
+  // set off immediately instead of waiting for their current nap/play to end.
+  function sendHungryCatsToBowl() {
+    const g = getGarden();
+    const env = G.resolveEnvironment(g.weatherMode, window.WB.isNight(), g.seasonMode || "auto", new Date(window.WB.nowMs()));
+    if (env.raining) return; // cats shelter on the porch while it rains
+    const slot = getCurrentMealSlot();
+    const filledBowls = findPlotsOfType("bowl").filter((b) => (b.plot.food || 0) > 0);
+    if (filledBowls.length === 0) return;
+    for (const catId of g.activeCats || []) {
+      const a = catActors[catId];
+      if (!a) continue;
+      const cs = ensureCatState(catId);
+      if (cs.fedSlotsToday[slot.key]) continue;          // already fed this slot
+      if (a.goal && a.goal.type === "eat_bowl") continue; // already on their way / eating
+      const freeBowls = filledBowls.filter((b) => !isToyTaken(b.key, catId));
+      if (freeBowls.length === 0) continue;               // every bowl is claimed
+      const b = freeBowls[Math.floor(Math.random() * freeBowls.length)];
+      a.goal = makeBowlGoal(b);
+      a.phase = "travel"; a.mode = "walk"; a.toyKey = null;
+    }
+  }
+
   function chooseNextUtilityGoal(catId, actor, info, env) {
     const g = getGarden();
     const cs = ensureCatState(catId);
@@ -714,13 +743,12 @@
     const curSlot = getCurrentMealSlot();
     const filledBowls = findPlotsOfType("bowl").filter((b) => (b.plot.food || 0) > 0);
     const freeBowls = filledBowls.filter((b) => !isToyTaken(b.key, catId));
-    if (freeBowls.length > 0 && !cs.fedSlotsToday[curSlot.key] && (actor.hunger < 65 || trait === "foodie")) {
+    // Feed whenever the cat has an open meal slot and a free bowl exists.
+    // (The old `actor.hunger < 65` gate fought the meal-slot system: after 2 meals
+    //  the hunger floor rises to 75, so a hungry cat would never eat the 3rd bowl.)
+    if (freeBowls.length > 0 && !cs.fedSlotsToday[curSlot.key]) {
       const b = freeBowls[Math.floor(Math.random() * freeBowls.length)];
-      return {
-        type: "eat_bowl", bowlKey: b.key,
-        tx: Math.max(G.MEADOW_X + 12, b.cx + (Math.random() < 0.5 ? -10 : 10)),
-        ty: b.by + 2, actMode: "eat", holdTime: 5.5, speed: 25, diary: "Hat aus dem Futternapf gefressen",
-      };
+      return makeBowlGoal(b);
     }
 
     const candidates = [];
@@ -1880,6 +1908,7 @@
         if (curPlot && curPlot.type === "bowl") curPlot.food = 1;
         window.WB.saveProgress();
         refreshGardenHud();
+        sendHungryCatsToBowl(); // hungry cats set off right away (matches the toast promise)
         window.WB.playSfx("plant");
         if (selectedPlotKey === key) {
           showPlotQuickBubble(col, row);
