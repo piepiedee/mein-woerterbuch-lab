@@ -2389,9 +2389,11 @@
     const st = window.WB.state;
     return window.WB.renderMultiUnitStrip(gameUnitRow, st.gameFilters, st.gameUnits, (uKey) => {
       st.gameUnits = window.WB.toggleChipValue(st.gameUnits, uKey, st.gameMulti);
+      if (uKey === "ALL") st.gamePending = [];
+      else st.gamePending = (st.gamePending || []).filter((x) => x !== uKey.split("::")[0]);
       window.WB.saveProgress(); openGameUnits();
       window.WB.updateAllFilterLabels();
-    });
+    }, st.gamePending || []);
   }
 
   function openGamePos() {
@@ -2459,10 +2461,17 @@
         st.gameFilters = window.WB.toggleChipValue(st.gameFilters, target, st.gameMulti);
         st.gameUnits = window.WB.pruneUnitsForFilters(st.gameFilters, st.gameUnits);
         if (!st.gameMulti) {
+          st.gamePending = [];
           st.gamePosList = ["ALL"]; gamePosOpen = false; gamePosRow.classList.add("hidden");
           gameUnitOpen = wasActive ? !gameUnitOpen : true;
           if (!wasActive) st.gameUnits = ["ALL"];
         } else {
+          // Mehrfachauswahl: Level-Klick = nur Vorschau. "Alle …" muss extra bestätigt werden.
+          if (wasActive) st.gamePending = (st.gamePending || []).filter((x) => x !== target);
+          else {
+            st.gamePending = [...(st.gamePending || []), target];
+            window.WB.showToast(`👀 ${target}-Vorschau – „Alle ${target}" tippen, um alle Einheiten zu wählen`);
+          }
           gameUnitOpen = st.gameFilters.some((f) => f === "A1" || f === "A2" || f === "B1");
         }
         if (gameUnitOpen) openGameUnits();
@@ -2471,6 +2480,7 @@
         st.gameFilters = window.WB.toggleChipValue(st.gameFilters, target, st.gameMulti);
         st.gameUnits = window.WB.pruneUnitsForFilters(st.gameFilters, st.gameUnits);
         if (!st.gameMulti) {
+          st.gamePending = [];
           gameUnitOpen = false; gameUnitRow.classList.add("hidden");
           st.gamePosList = ["ALL"]; gamePosOpen = false; gamePosRow.classList.add("hidden");
         } else if (st.gameFilters.some((f) => f === "A1" || f === "A2" || f === "B1")) {

@@ -46,6 +46,7 @@
     unitIds: ["ALL"],  // ["ALL"] | ["A2_E1", "A2_E2", ...]
     multi: false,
     unitOpen: false,
+    pending: [],
   };
 
   // Dedicated Echo-Studio state for Phonetik & Redemittel Shadowing
@@ -594,6 +595,7 @@
         if (!isLvl) {
           kbState.levels = ["ALL"];
           kbState.unitIds = ["ALL"];
+          kbState.pending = [];
           kbState.unitOpen = false;
         } else {
           const wasActive = kbState.levels.includes(lvlKey);
@@ -602,9 +604,16 @@
           const keptUnits = kbState.unitIds.filter((id) => validUnits.includes(id));
           kbState.unitIds = keptUnits.length ? keptUnits : ["ALL"];
           if (!kbState.multi) {
+            kbState.pending = [];
             kbState.unitOpen = wasActive ? !kbState.unitOpen : true;
             if (!wasActive) kbState.unitIds = ["ALL"];
           } else {
+            // Mehrfachauswahl: Level-Klick = nur Vorschau. "Alle …" muss extra bestätigt werden.
+            if (wasActive) kbState.pending = kbState.pending.filter((x) => x !== lvlKey);
+            else {
+              kbState.pending = [...kbState.pending, lvlKey];
+              WB().showToast(`👀 ${lvlKey}-Vorschau – „Alle ${lvlKey}" tippen, um alle Einheiten zu wählen`);
+            }
             kbState.unitOpen = kbState.levels.some((l) => l !== "ALL");
           }
         }
@@ -637,12 +646,14 @@
     kbUnitGrid.innerHTML = "";
     if (kbState.unitOpen && unitsForLvl.length > 0 && !kbState.levels.includes("ALL")) {
       const allUnitBtn = document.createElement("button");
-      allUnitBtn.className = `unit-chip ${kbState.unitIds.includes("ALL") ? "active" : ""}`;
+      const hasPending = kbState.pending.length > 0;
+      allUnitBtn.className = `unit-chip ${kbState.unitIds.includes("ALL") && !hasPending ? "active" : ""}${hasPending ? " confirm-pending" : ""}`;
       const singleLevel = kbState.levels.length === 1;
       allUnitBtn.textContent = singleLevel ? `Alle ${kbState.levels[0]}` : "Alle Einh.";
       allUnitBtn.addEventListener("click", () => {
         WB().playSfx("tap");
         kbState.unitIds = ["ALL"];
+        kbState.pending = [];
         renderGrammatikFilters();
       });
       kbUnitGrid.appendChild(allUnitBtn);
@@ -655,6 +666,7 @@
         btn.addEventListener("click", () => {
           WB().playSfx("tap");
           kbState.unitIds = WB().toggleChipValue(kbState.unitIds, u.id, kbState.multi);
+          kbState.pending = kbState.pending.filter((x) => x !== u.lvl);
           renderGrammatikFilters();
         });
         kbUnitGrid.appendChild(btn);

@@ -1233,7 +1233,7 @@ function pruneUnitsForFilters(filters, units) {
   return kept.length ? kept : ["ALL"];
 }
 
-function renderMultiUnitStrip(containerEl, filters, selectedUnits, onPick) {
+function renderMultiUnitStrip(containerEl, filters, selectedUnits, onPick, pendingLvl = []) {
   const lvls = filters.filter((f) => f === "A1" || f === "A2" || f === "B1");
   const pairs = [];
   for (const lvl of lvls) {
@@ -1246,8 +1246,9 @@ function renderMultiUnitStrip(containerEl, filters, selectedUnits, onPick) {
     return false;
   }
   containerEl.innerHTML = "";
+  const hasPending = pendingLvl.length > 0;
   const allBtn = document.createElement("button");
-  allBtn.className = `unit-chip ${selectedUnits.includes("ALL") ? "active" : ""}`;
+  allBtn.className = `unit-chip ${selectedUnits.includes("ALL") && !hasPending ? "active" : ""}${hasPending ? " confirm-pending" : ""}`;
   allBtn.textContent = lvls.length === 1 ? `Alle ${lvls[0]}` : "Alle Einh.";
   allBtn.addEventListener("click", () => { playSfx("tap"); onPick("ALL"); });
   containerEl.appendChild(allBtn);
@@ -2180,7 +2181,8 @@ function renderDictionary() {
     const statusIcon = isAgain ? ICONS.repeat : srsStage > 0 ? SRS_ICONS[srsStage] : "";
 
     const card = document.createElement("article");
-    card.className = `word-card g-${item.g}`;
+    const isPreview = (state.dictPending || []).includes(item.lvl);
+    card.className = `word-card g-${item.g}${isPreview ? " preview-pending" : ""}`;
     card.innerHTML = `
       <div class="wc-top">
         <div class="wc-word">${renderGermanWordHtml(item)}${renderAnatomyHtml(item) || renderVerbMetaHtml(item)}</div>
@@ -3686,9 +3688,11 @@ clearSearchHistBtn.addEventListener("click", () => {
 function openDictUnits() {
   return renderMultiUnitStrip(dictUnitRow, state.dictFilters, state.dictUnits, (uKey) => {
     state.dictUnits = toggleChipValue(state.dictUnits, uKey, state.dictMulti);
+    if (uKey === "ALL") state.dictPending = [];
+    else state.dictPending = (state.dictPending || []).filter((x) => x !== uKey.split("::")[0]);
     state.dictVisibleCount = PAGE_SIZE;
     saveProgress(); openDictUnits(); updateAllFilterLabels(); scrollActiveToTop(); renderDictionary();
-  });
+  }, state.dictPending || []);
 }
 
 function openDictPos() {
@@ -3724,10 +3728,17 @@ document.querySelectorAll("#dictFilterRow .chip[data-filter]").forEach((chip) =>
       state.dictFilters = toggleChipValue(state.dictFilters, target, state.dictMulti);
       state.dictUnits = pruneUnitsForFilters(state.dictFilters, state.dictUnits);
       if (!state.dictMulti) {
+        state.dictPending = [];
         state.dictPosList = ["ALL"]; state.dictPosOpen = false; dictPosRow.classList.add("hidden");
         state.dictUnitOpen = wasActive ? !state.dictUnitOpen : true;
         if (!wasActive) state.dictUnits = ["ALL"];
       } else {
+        // Mehrfachauswahl: Level-Klick = nur Vorschau. "Alle …" muss extra bestätigt werden.
+        if (wasActive) state.dictPending = (state.dictPending || []).filter((x) => x !== target);
+        else {
+          state.dictPending = [...(state.dictPending || []), target];
+          showToast(`👀 ${target}-Vorschau – „Alle ${target}" tippen, um alle Einheiten zu wählen`);
+        }
         state.dictUnitOpen = state.dictFilters.some((f) => f === "A1" || f === "A2" || f === "B1");
       }
       if (state.dictUnitOpen) openDictUnits();
@@ -3736,6 +3747,7 @@ document.querySelectorAll("#dictFilterRow .chip[data-filter]").forEach((chip) =>
       state.dictFilters = toggleChipValue(state.dictFilters, target, state.dictMulti);
       state.dictUnits = pruneUnitsForFilters(state.dictFilters, state.dictUnits);
       if (!state.dictMulti) {
+        state.dictPending = [];
         state.dictUnitOpen = false; dictUnitRow.classList.add("hidden");
         state.dictPosList = ["ALL"]; state.dictPosOpen = false; dictPosRow.classList.add("hidden");
       } else if (state.dictFilters.some((f) => f === "A1" || f === "A2" || f === "B1")) {
@@ -3756,8 +3768,10 @@ loadMoreBtn.addEventListener("click", () => { state.dictVisibleCount += PAGE_SIZ
 function openPracticeUnits() {
   return renderMultiUnitStrip(practiceUnitRow, state.deckFilters, state.deckUnits, (uKey) => {
     state.deckUnits = toggleChipValue(state.deckUnits, uKey, state.deckMulti);
+    if (uKey === "ALL") state.deckPending = [];
+    else state.deckPending = (state.deckPending || []).filter((x) => x !== uKey.split("::")[0]);
     saveProgress(); openPracticeUnits(); buildPracticeDeck(false, true);
-  });
+  }, state.deckPending || []);
 }
 
 function openPracticePos() {
@@ -3791,10 +3805,17 @@ document.querySelectorAll("#practiceFilterRow .chip[data-deck]").forEach((chip) 
       state.deckFilters = toggleChipValue(state.deckFilters, target, state.deckMulti);
       state.deckUnits = pruneUnitsForFilters(state.deckFilters, state.deckUnits);
       if (!state.deckMulti) {
+        state.deckPending = [];
         state.deckPosList = ["ALL"]; state.deckPosOpen = false; practicePosRow.classList.add("hidden");
         state.deckUnitOpen = wasActive ? !state.deckUnitOpen : true;
         if (!wasActive) state.deckUnits = ["ALL"];
       } else {
+        // Mehrfachauswahl: Level-Klick = nur Vorschau. "Alle …" muss extra bestätigt werden.
+        if (wasActive) state.deckPending = (state.deckPending || []).filter((x) => x !== target);
+        else {
+          state.deckPending = [...(state.deckPending || []), target];
+          showToast(`👀 ${target}-Vorschau – „Alle ${target}" tippen, um alle Einheiten zu wählen`);
+        }
         state.deckUnitOpen = state.deckFilters.some((f) => f === "A1" || f === "A2" || f === "B1");
       }
       if (state.deckUnitOpen) openPracticeUnits();
@@ -3803,6 +3824,7 @@ document.querySelectorAll("#practiceFilterRow .chip[data-deck]").forEach((chip) 
       state.deckFilters = toggleChipValue(state.deckFilters, target, state.deckMulti);
       state.deckUnits = pruneUnitsForFilters(state.deckFilters, state.deckUnits);
       if (!state.deckMulti) {
+        state.deckPending = [];
         state.deckUnitOpen = false; practiceUnitRow.classList.add("hidden");
         state.deckPosList = ["ALL"]; state.deckPosOpen = false; practicePosRow.classList.add("hidden");
       } else if (state.deckFilters.some((f) => f === "A1" || f === "A2" || f === "B1")) {
