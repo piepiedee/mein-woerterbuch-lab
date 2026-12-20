@@ -1540,11 +1540,11 @@ function getWordDefText(item) {
   return zh || en;
 }
 
-function renderExampleWithTransHtml(item, customHtml = "") {
+function renderExampleWithTransHtml(item, customHtml = "", forceShowTrans = false) {
   const bodyHtml = customHtml || highlightInExample(item);
   if (!bodyHtml) return "";
   if (!item || !item.exz) return bodyHtml;
-  const showExTrans = state.defLang === "en" || state.defLang === "both";
+  const showExTrans = forceShowTrans || state.defLang === "en" || state.defLang === "both";
   return `<span class="ex-sent-tap" data-has-trans="1">${bodyHtml}<button type="button" class="ex-trans-btn" aria-label="Übersetzung">${TRANS_ICON_SVG}</button></span><div class="ex-zh-line${showExTrans ? "" : " hidden"}">${escapeHtml(item.exz)}</div>`;
 }
 

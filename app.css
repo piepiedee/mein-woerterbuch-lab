@@ -2280,20 +2280,23 @@ body.garden-fs .bottom-nav { z-index: var(--z-overlay) !important; }
 .next-q-btn { width: 100%; margin-top: 10px; padding: 11px; border-radius: 13px; border: none; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 0.94rem; cursor: pointer; }
 .next-q-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Corner action group (🔊 Wort · 💬 Satz · ➡️ Next) pinned to popup bottom corner, follows handedness */
-.game-corner-group {
-  position: sticky;
-  bottom: 2px;
-  z-index: 6;
+/* Game action row (🔊 Wort · ➡️ Next · 💬 Satz) — one row of three equal columns,
+   sitting between the answer options and the answer reveal */
+.game-action-row {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: 10px;
-  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 4px;
 }
-.game-corner-group > * { pointer-events: auto; }
-html[data-hand="left"] .game-corner-group { align-items: flex-start; }
+.game-action-row .audio-btn.ico-only,
+.game-action-row .next-q-btn {
+  min-height: 48px;
+  border-radius: 13px;
+  font-size: 1.1rem;
+}
+.game-action-row .audio-btn.ico-only { min-width: 56px; padding: 10px 12px; }
+.game-action-row .next-q-btn { min-width: 56px; padding: 10px 14px; }
 
 /* ==================== VIEW 5: STAND (SETTINGS + AUDIT TRAIL) ==================== */
 .stats-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-sm); margin-bottom: var(--gap-sm); }
