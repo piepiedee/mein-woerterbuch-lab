@@ -31,6 +31,7 @@ Strict `<script>` order in `index.html`: **icons.js → app.js → garden_art.js
 - Rebuild JSONs (~1s): `python build_vocab.py --no-audio`
 - Grammar JSON + missing MP3s: `python build_vocab.py --grammar-only`
 - Test: `python -m http.server 8000` → http://localhost:8000 (`Ctrl+Shift+R`)
+- **Shut down after verifying** (standing rule, 2026-12-20): once tests/verification are confirmed, stop the local server — don't leave `python -m http.server` running. Kill the :8000 listener, e.g. `Get-NetTCPConnection -LocalPort 8000 -State Listen | Select-Object -Exp OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force }`.
 - curl quirk: with proxy/Clash active use `curl --ssl-no-revoke` (else empty body via `CRYPT_E_REVOCATION_OFFLINE`).
 
 ## 5. Known Quirks & Next Steps
