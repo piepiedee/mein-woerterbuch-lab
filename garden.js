@@ -1627,7 +1627,9 @@
         const audioPath = qType === "cloze" ? item.aex : item.aw;
         const audioTxt = qType === "cloze" ? item.ex : item.w;
         playBtn.addEventListener("click", () => window.WB.playAudioFile(audioPath, audioTxt, playBtn));
-        window.WB.playAudioFile(audioPath, audioTxt, playBtn);
+        // Cloze: no auto-read (the sentence contains the answer = spoiler).
+        // Word/meaning types: the word is already visible, so auto-read is harmless.
+        if (qType !== "cloze") window.WB.playAudioFile(audioPath, audioTxt, playBtn);
       }
 
       const swapBtn = gameModalBody.querySelector("#careSwapBtn");
@@ -2684,7 +2686,8 @@
         <div id="clozeFb"></div>
       `;
       bindGameActionRow(gameModalBody, q.item, () => { idx++; renderQ(); });
-      window.WB.playAudioFile(q.item.aex, q.item.ex);
+      // No pre-answer audio: the example sentence contains the blanked answer (spoiler).
+      // Playback after answering is handled by playAnswerSentence() + the 💬 button.
 
       const optsEl = gameModalBody.querySelector("#clozeOpts");
       let answered = false;
@@ -2700,7 +2703,7 @@
           sentEl.innerHTML = window.WB.renderExampleWithTransHtml(q.item, "", true);
           window.WB.bindTransToggles(sentEl);
           const fbEl = gameModalBody.querySelector("#clozeFb");
-          fbEl.innerHTML = `<div class="quiz-feedback g-${q.item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(q.item)}</div>${window.WB.renderAnatomyHtml(q.item)}</div>`;
+          fbEl.innerHTML = `<div class="quiz-feedback g-${q.item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(q.item)}</div><div class="quiz-sub-zh">${window.WB.escapeHtml(getWordDef(q.item, true))}</div>${window.WB.renderAnatomyHtml(q.item)}</div>`;
           playAnswerSentence(q.item);
         });
         optsEl.appendChild(btn);
@@ -2734,8 +2737,7 @@
         <div id="gFb"></div>
       `;
       bindGameActionRow(gameModalBody, item, () => { idx++; renderQ(); });
-      // Frage vor der Antwort automatisch vorlesen (das Nomen).
-      window.WB.playAudioFile(item.aw, item.w);
+      // No pre-answer audio: the word audio includes the article, which spoils the answer.
       let answered = false;
       gameModalBody.querySelectorAll(".g-sort-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2853,7 +2855,8 @@
       const poolEl = gameModalBody.querySelector("#spPool"), resetBtn = gameModalBody.querySelector("#spResetBtn");
       const checkBtn = gameModalBody.querySelector("#spCheckBtn"), fbEl = gameModalBody.querySelector("#spFb");
       bindGameActionRow(gameModalBody, item, () => { idx++; renderQ(); });
-      window.WB.playAudioFile(item.aex, item.ex);
+      // No pre-answer audio: the full sentence reveals the word order (spoiler).
+      // Playback after solving is handled by playAnswerSentence() + the 💬 button.
 
       function paintBubbles() {
         trayEl.classList.toggle("wrong", Boolean(checkMarks && !solved));
