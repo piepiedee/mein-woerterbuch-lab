@@ -1,0 +1,265 @@
+{
+  "run": "2026-12-22T05:51:13.123Z",
+  "date": "2026-12-22",
+  "url": "http://localhost:8000/index.html",
+  "viewport": "390x844",
+  "node": "v22.18.0",
+  "summary": {
+    "total": 36,
+    "pass": 36,
+    "fail": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "netFails": 0,
+    "dialogs": 2
+  },
+  "results": [
+    {
+      "id": "A1",
+      "name": "⚙️ Stand quick menu opens",
+      "status": "pass",
+      "ms": 541
+    },
+    {
+      "id": "A2",
+      "name": "📊 Quick menu → Stand page",
+      "status": "pass",
+      "ms": 390
+    },
+    {
+      "id": "A3",
+      "name": "Theme swatch click → active + persisted",
+      "status": "pass",
+      "ms": 693
+    },
+    {
+      "id": "A4",
+      "name": "Density segment → active moves",
+      "status": "pass",
+      "ms": 356
+    },
+    {
+      "id": "A5",
+      "name": "Size segment → active moves",
+      "status": "pass",
+      "ms": 385
+    },
+    {
+      "id": "A6",
+      "name": "Font segment → active moves",
+      "status": "pass",
+      "ms": 418
+    },
+    {
+      "id": "A7",
+      "name": "SFX segment → active moves",
+      "status": "pass",
+      "ms": 366
+    },
+    {
+      "id": "A8",
+      "name": "Definition-language segment → active moves",
+      "status": "pass",
+      "ms": 368
+    },
+    {
+      "id": "A9",
+      "name": "🐾 Secret door opens & closes again",
+      "status": "pass",
+      "ms": 1051
+    },
+    {
+      "id": "A10",
+      "name": "Backup buttons all exist",
+      "status": "pass",
+      "ms": 6
+    },
+    {
+      "id": "A11",
+      "name": "📋 Export → toast shown (clipboard may degrade gracefully)",
+      "status": "pass",
+      "ms": 776
+    },
+    {
+      "id": "A12",
+      "name": "📥 Import opens prompt → auto-cancelled, page survives",
+      "status": "pass",
+      "ms": 766
+    },
+    {
+      "id": "A13",
+      "name": "🗑️ Reset asks confirm → cancelled, progress intact",
+      "status": "pass",
+      "ms": 769
+    },
+    {
+      "id": "B1a",
+      "name": "ℹ️ Info modal opens (dict)",
+      "status": "pass",
+      "ms": 1701
+    },
+    {
+      "id": "B1b",
+      "name": "ℹ️ Info modal closes via ✖️",
+      "status": "pass",
+      "ms": 362
+    },
+    {
+      "id": "B1c",
+      "name": "ℹ️ Info modal closes via backdrop click",
+      "status": "pass",
+      "ms": 1139
+    },
+    {
+      "id": "B2a",
+      "name": "📜 Audit modal opens (stats)",
+      "status": "pass",
+      "ms": 1457
+    },
+    {
+      "id": "B2b",
+      "name": "📜 Audit modal closes via ✖️",
+      "status": "pass",
+      "ms": 366
+    },
+    {
+      "id": "B2c",
+      "name": "📜 Audit modal closes via backdrop click",
+      "status": "pass",
+      "ms": 726
+    },
+    {
+      "id": "B3a",
+      "name": "🎛️ Podcast modal opens",
+      "status": "pass",
+      "ms": 2012
+    },
+    {
+      "id": "B3b",
+      "name": "🎛️ Podcast modal closes via ✖️",
+      "status": "pass",
+      "ms": 477
+    },
+    {
+      "id": "B3c",
+      "name": "🎛️ Podcast modal closes via backdrop click",
+      "status": "pass",
+      "ms": 1065
+    },
+    {
+      "id": "B4a",
+      "name": "🐾 Cat roster opens (garden)",
+      "status": "pass",
+      "ms": 1130
+    },
+    {
+      "id": "B4b",
+      "name": "🐾 Cat roster closes via ✖️",
+      "status": "pass",
+      "ms": 402
+    },
+    {
+      "id": "B4c",
+      "name": "🐾 Cat roster closes via backdrop click",
+      "status": "pass",
+      "ms": 805
+    },
+    {
+      "id": "B5a",
+      "name": "🧩 Game modal opens (grammar drill)",
+      "status": "pass",
+      "ms": 2247
+    },
+    {
+      "id": "B5b",
+      "name": "🧩 Game modal closes via ✖️",
+      "status": "pass",
+      "ms": 394
+    },
+    {
+      "id": "C1",
+      "name": "Search 'haus' → results render",
+      "status": "pass",
+      "ms": 1861
+    },
+    {
+      "id": "C2",
+      "name": "✖️ Clear button appears & restores list",
+      "status": "pass",
+      "ms": 1075
+    },
+    {
+      "id": "C3",
+      "name": "🔽 Scope row toggles open/closed",
+      "status": "pass",
+      "ms": 1028
+    },
+    {
+      "id": "D1",
+      "name": "Nav → Laut Lesen",
+      "status": "pass",
+      "ms": 449
+    },
+    {
+      "id": "D2",
+      "name": "Nav → Spiele",
+      "status": "pass",
+      "ms": 370
+    },
+    {
+      "id": "D3",
+      "name": "Nav → Garten",
+      "status": "pass",
+      "ms": 375
+    },
+    {
+      "id": "D4",
+      "name": "Search pill → back to dict",
+      "status": "pass",
+      "ms": 383
+    },
+    {
+      "id": "Z1",
+      "name": "All 5 modals closed at end",
+      "status": "pass",
+      "ms": 3
+    },
+    {
+      "id": "Z2",
+      "name": "No white screen / word list intact",
+      "status": "pass",
+      "ms": 1
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "netFails": [],
+  "dialogs": [
+    {
+      "type": "prompt",
+      "message": "Füge hier deinen kopierten Backup-Text ein:"
+    },
+    {
+      "type": "confirm",
+      "message": "Wirklich deinen gesamten Lernstand & Garten zurücksetzen?"
+    }
+  ],
+  "shots": [
+    "screenshots/sweep_2026-12-22/01_stand_theme.png",
+    "screenshots/sweep_2026-12-22/02_stand_cheat_drawer.png",
+    "screenshots/sweep_2026-12-22/03_modal_info.png",
+    "screenshots/sweep_2026-12-22/04_modal_audit.png",
+    "screenshots/sweep_2026-12-22/05_modal_podcast.png",
+    "screenshots/sweep_2026-12-22/06_modal_cat_roster.png",
+    "screenshots/sweep_2026-12-22/07_modal_game.png",
+    "screenshots/sweep_2026-12-22/08_search_haus.png",
+    "screenshots/sweep_2026-12-22/09_search_scope.png"
+  ],
+  "notes": [
+    "Export toast text: 📢 📋 Backup kopiert!",
+    "gameModal: backdrop-click close intentionally NOT supported (app.js:3389 list) — ✖️ button only.",
+    "By design: any pointerdown outside an open filter dock collapses it (app.js:3396) — sweep reopens docks before re-entering modals.",
+    "Headless clipboard: export may gracefully fail (⚠️ toast) — acceptable, not an app bug.",
+    "Audio/recording use fake media streams; WebGL rendering not covered in Phase 1."
+  ]
+}

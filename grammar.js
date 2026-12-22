@@ -140,7 +140,9 @@
 
   function renderKbAudioRow(isDialog = false, icon = ICONS.chat) {
     if (isDialog) {
-      return `<div class="mini-audio-row"><button type="button" class="audio-btn ico-only kb-fb-play-q" aria-label="Frage hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>🗣️</span></button><button type="button" class="audio-btn primary ico-only kb-fb-play-a" aria-label="Antwort hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button></div>`;
+      // Frage audio already has its button on the question card — feedback only
+      // offers the answer (💬) to avoid a duplicate play button.
+      return `<div class="mini-audio-row"><button type="button" class="audio-btn primary ico-only kb-fb-play-a" aria-label="Antwort hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button></div>`;
     }
     return `<div class="mini-audio-row"><button type="button" class="audio-btn primary ico-only kb-fb-play-a" aria-label="Anhören"><span class="wave-bars"><i></i><i></i><i></i></span><span>${icon}</span></button></div>`;
   }
@@ -1252,19 +1254,20 @@
         <div class="quiz-prompt-box">
           <span class="kb-rule-pill">${esc(q.rule)}</span>
           ${sentHtml}
-          <button class="audio-btn primary ico-only" id="kbClozePlayBtn" aria-label="Anhören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>
+          ${q.isDialog ? `<button class="audio-btn primary ico-only" id="kbClozePlayBtn" aria-label="Anhören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>` : ""}
         </div>
         <div class="quiz-options" id="kbClozeOpts"></div>
         <div id="kbClozeFb"></div>
       `;
 
+      // No pre-answer 💬 for non-dialog cloze: it would play the full sentence
+      // containing the blanked answer (spoiler). Dialog audio is the stimulus
+      // (the question line), so that button stays.
       const playBtn = gameModalBody.querySelector("#kbClozePlayBtn");
-      if (q.isDialog) {
+      if (q.isDialog && playBtn) {
         if (q.aq) WB().preloadAudio(q.aq);
         playBtn.addEventListener("click", () => WB().playAudioFile(q.aq, q.q, playBtn));
         WB().playAudioFile(q.aq, q.q, playBtn);
-      } else {
-        playBtn.addEventListener("click", () => WB().playAudioFile(q.a, q.fullText, playBtn));
       }
 
       const optsEl = gameModalBody.querySelector("#kbClozeOpts");
@@ -1606,11 +1609,9 @@
               <div class="quiz-feedback">
                 <div style="font-weight:900;color:${isRight ? "var(--das)" : "var(--die)"};margin-bottom:4px;">${isRight ? "✅ Genau!" : `❌ Richtig: ${pv.kasus === "Akk" ? "Akkusativ" : "Dativ"}`}</div>
                 <div style="font-size:0.88rem;font-weight:800;">${esc(pv.v)} + ${esc(pv.p)} (${esc(pv.kasus)})</div>
-                ${renderKbAudioRow(false)}
               </div>
               <button class="next-q-btn" id="kbNextPrepBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
-            bindKbAudioRow(fbEl, pv.a, pv.ex || `${pv.v} ${pv.p}`);
             fbEl.querySelector("#kbNextPrepBtn").addEventListener("click", () => { idx++; renderQ(); });
           });
         });
@@ -1625,14 +1626,11 @@
         <div class="quiz-prompt-box">
           <span class="kb-rule-pill">${pv.isCsv ? "📓 " : ""}${esc(pv.v)} + ___ (${esc(pv.kasus)})</span>
           <div class="cloze-sentence" id="kbPrepSent" style="margin-top:7px;">${blankInfo.html}</div>
-          <button class="audio-btn primary ico-only" id="kbPrepPlayBtn"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>
+          <!-- No pre-answer 💬: it would play the full sentence with the preposition answer (spoiler). The feedback 💬 is the post-answer replay button. -->
         </div>
         <div class="quiz-options" style="grid-template-columns:repeat(2,1fr);" id="kbPrepOpts"></div>
         <div id="kbPrepFb"></div>
       `;
-
-      const playBtn = gameModalBody.querySelector("#kbPrepPlayBtn");
-      playBtn.addEventListener("click", () => WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`, playBtn));
 
       const optsEl = gameModalBody.querySelector("#kbPrepOpts");
       let answered = false;
@@ -1656,7 +1654,7 @@
             sentEl.innerHTML = renderSentWithOptionalTrans(pv.ex, pv.exz);
             bindSentTrans(sentEl);
           }
-          WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`, playBtn);
+          WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`);
 
           const fbEl = gameModalBody.querySelector("#kbPrepFb");
           fbEl.innerHTML = `

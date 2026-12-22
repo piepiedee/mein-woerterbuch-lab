@@ -1562,9 +1562,12 @@ function bindTransToggles(rootEl) {
   });
 }
 
-function renderMiniAudioHtml(item) {
+function renderMiniAudioHtml(item, only = "both") {
   if (!item) return "";
-  return `<div class="mini-audio-row"><button type="button" class="audio-btn primary ico-only mini-play-w" aria-label="Wort hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>🔊</span></button>${item.ex ? `<button type="button" class="audio-btn ico-only mini-play-ex" aria-label="Satz hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>` : ""}</div>`;
+  const wBtn = `<button type="button" class="audio-btn primary ico-only mini-play-w" aria-label="Wort hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>🔊</span></button>`;
+  const exBtn = item.ex ? `<button type="button" class="audio-btn ico-only mini-play-ex" aria-label="Satz hören"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>` : "";
+  const parts = only === "w" ? wBtn : only === "ex" ? exBtn : wBtn + exBtn;
+  return `<div class="mini-audio-row">${parts}</div>`;
 }
 
 function bindMiniAudio(rootEl, item) {

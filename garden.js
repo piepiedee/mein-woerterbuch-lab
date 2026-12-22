@@ -1554,6 +1554,10 @@
 
     function renderCareQuestion() {
       const { item, qType } = pickCareQuestion();
+      // Feedback audio: word/meaning questions already had a 🔊 on the card, so
+      // the feedback only offers the 💬 Satz; cloze/gender have no pre-answer
+      // button, so the feedback offers both.
+      const fbAudioMode = qType === "cloze" || qType === "gender" ? "both" : "ex";
       preloadQuestionPair(item, null);
 
       gameModalTitle.textContent = title;
@@ -1595,7 +1599,7 @@
           <div class="quiz-prompt-box">
             <div class="cloze-sentence" id="careClozeSent">${blanked}</div>
             <div class="quiz-sub-zh" style="margin-bottom:9px;">${window.WB.escapeHtml(getWordDef(item, true))}</div>
-            <button class="audio-btn primary ico-only" id="carePlayBtn"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>
+            <!-- No pre-answer 💬 here: it would play the full sentence containing the blanked answer (spoiler). The feedback offers the 🔊 after answering. -->
           </div>
         `;
         answerHtml = `<div class="quiz-options" id="careOpts">${opts.map((o) => `<button class="quiz-opt-btn" data-ans="${window.WB.escapeHtml(o)}">${window.WB.escapeHtml(o)}</button>`).join("")}</div>`;
@@ -1683,7 +1687,7 @@
                 <div style="font-weight:900;color:var(--das);margin-bottom:5px;">✅ Richtig! ${actionDoneText}</div>
                 <div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>
                 ${window.WB.renderAnatomyHtml(item)}
-                ${window.WB.renderMiniAudioHtml(item)}
+                ${window.WB.renderMiniAudioHtml(item, fbAudioMode)}
               </div>
               <button class="next-q-btn" id="careDoneBtn">👍 Super!</button>
             `;
@@ -1703,7 +1707,7 @@
                   <div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>
                   <div style="font-size:0.86rem;color:var(--ink-2);margin-top:4px;">${window.WB.escapeHtml(getWordDef(item, true))}</div>
                   ${window.WB.renderAnatomyHtml(item)}
-                  ${window.WB.renderMiniAudioHtml(item)}
+                  ${window.WB.renderMiniAudioHtml(item, fbAudioMode)}
                 </div>
                 <button class="next-q-btn" id="careDoneBtn">🌱 Weiter im Garten</button>
               `;
@@ -1716,7 +1720,7 @@
                   <div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>
                   <div style="font-size:0.86rem;color:var(--ink-2);margin-top:4px;">${window.WB.escapeHtml(getWordDef(item, true))}</div>
                   ${window.WB.renderAnatomyHtml(item)}
-                  ${window.WB.renderMiniAudioHtml(item)}
+                  ${window.WB.renderMiniAudioHtml(item, fbAudioMode)}
                 </div>
                 <button class="next-q-btn" id="careRetryBtn">➡️ Nächste Frage</button>
               `;
@@ -2217,7 +2221,7 @@
             else { btn.classList.add("wrong"); window.WB.playSfx("wrong"); optsEl.querySelectorAll(".quiz-opt-btn").forEach((b) => { if (b.textContent === targetDef) b.classList.add("correct"); }); }
             applyLearningOutcome(item, ok, ICONS.home);
             const fbEl = gameModalBody.querySelector("#ulFb");
-            fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderMiniAudioHtml(item)}</div><button class="next-q-btn" id="ulNextBtn">${idx + 1 < 5 ? ICONS.arrowRight : ICONS.flag}</button>`;
+            fbEl.innerHTML = `<div class="quiz-feedback g-${item.g}"><div style="display:flex;justify-content:center;">${window.WB.renderGermanWordHtml(item)}</div>${window.WB.renderMiniAudioHtml(item, "ex")}</div><button class="next-q-btn" id="ulNextBtn">${idx + 1 < 5 ? ICONS.arrowRight : ICONS.flag}</button>`;
             window.WB.bindMiniAudio(fbEl, item);
             fbEl.querySelector("#ulNextBtn").addEventListener("click", () => { idx++; renderStep(); });
           });
