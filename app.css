@@ -1326,8 +1326,8 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
 .nav-pack-foot.hidden { display: none; }
 .nav-pack-hint { font-size: 0.72rem; font-weight: 600; opacity: 0.62; color: #f4ecff; }
 
-/* Nav view: the pouch takes the stage — front-facing, ~95% of the phone frame */
-#view-practice.nav-pack-view .lesen-pack-wrap { width: min(370px, 95vw); height: calc(min(370px, 95vw) * 1.28); }
+/* Nav view: the pouch takes the stage — fills the phone frame, gentle motion */
+#view-practice.nav-pack-view .lesen-pack-wrap { width: min(100vw, 480px); height: calc(min(100vw, 480px) * 1.28); }
 
 /* In navigate view the rating row + pack chrome step aside; only bag + word remain */
 #view-practice.nav-pack-view #swipeRateRow { display: none !important; }

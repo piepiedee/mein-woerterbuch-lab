@@ -89,69 +89,91 @@
     },
   };
 
-  // Navigate mode: print the word card straight onto the pouch face (big front-facing pouch)
+  // Navigate mode: word card printed on the pouch face (full-frame pouch)
+  function clipEllipsis(ctx, s, maxW) {
+    let out = s;
+    while (ctx.measureText(`${out}…`).width > maxW && out.length > 1) out = out.slice(0, -1);
+    return `${out}…`;
+  }
+  // Greedy word-wrap; returns null when the text needs more than maxLines
+  // (unless allowClip merges the overflow into the last line with an ellipsis)
+  function navWrapLines(ctx, text, maxW, maxLines, allowClip) {
+    const words = String(text || "").split(" ");
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const trial = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(trial).width > maxW && cur) { lines.push(cur); cur = w; } else cur = trial;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= maxLines) return lines;
+    if (!allowClip) return null;
+    const tail = lines.slice(maxLines - 1).join(" ");
+    lines.length = maxLines - 1;
+    lines.push(clipEllipsis(ctx, tail, maxW));
+    return lines;
+  }
+
   function drawNavFace(ctx, meta, style) {
+    const MAXW = 96; // usable face width (face is 104 design units wide)
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    // gender chip (der/die/das colors, purple for verbs)
+    // 1) gender chip (der/die/das colors; purple for verbs / no article)
     const gCol = { der: ["#1d4590", "#eef6ff"], die: ["#9b1c2c", "#fde9eb"], das: ["#145a32", "#e2f5ea"] }[meta.navGender] || ["#4c1d95", "#f3e8ff"];
     ctx.font = "800 5.5px Segoe UI, sans-serif";
-    const gw = ctx.measureText(meta.navGender || "").width + 9;
+    const gw = ctx.measureText(meta.navGender || "").width + 10;
     ctx.fillStyle = gCol[0];
-    rrect(ctx, 52 - gw / 2, 30, gw, 9.5, 2.8);
+    rrect(ctx, 52 - gw / 2, 29, gw, 10, 3);
     ctx.fill();
     ctx.fillStyle = gCol[1];
-    ctx.fillText(meta.navGender || "", 52, 34.9);
-    // word (auto-fit to the pouch face width)
-    let fz = 13;
-    ctx.font = `800 ${fz}px Segoe UI, sans-serif`;
-    let ww = ctx.measureText(meta.navWord).width;
-    while (ww > 92 && fz > 7.5) { fz -= 0.5; ctx.font = `800 ${fz}px Segoe UI, sans-serif`; ww = ctx.measureText(meta.navWord).width; }
+    ctx.fillText(meta.navGender || "", 52, 34.2);
+    // 2) word — hero line, up to 2 lines; font shrinks until the wrap fits cleanly
+    //    (ellipsis only as a last resort at the minimum font size)
+    let fz = 12.5, wl = null;
+    for (; fz >= 4.2; fz -= 0.5) {
+      ctx.font = `800 ${fz}px Segoe UI, sans-serif`;
+      wl = navWrapLines(ctx, meta.navWord || "", MAXW, 2, false);
+      if (wl) break;
+    }
+    if (!wl) {
+      ctx.font = `800 ${fz}px Segoe UI, sans-serif`;
+      wl = navWrapLines(ctx, meta.navWord || "", MAXW, 2, true);
+    }
+    wl = wl.map((l) => (ctx.measureText(l).width > MAXW ? clipEllipsis(ctx, l, MAXW) : l));
+    const wlStep = Math.max(7, fz * 0.95);
     ctx.save();
     ctx.shadowColor = "rgba(0,0,20,0.55)";
     ctx.shadowBlur = 3;
     ctx.shadowOffsetY = 1;
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(meta.navWord, 52, 55);
+    wl.forEach((l, i) => ctx.fillText(l, 52, 52 + i * wlStep));
     ctx.restore();
-    // meaning (zh/en per defLang, auto-fit)
+    // 3) meaning (zh/en per defLang) — one line, auto-fit, never clipped
+    let cursor = 52 + (wl.length - 1) * wlStep + Math.max(9.5, fz * 0.8);
     const def = meta.navZh || "";
     if (def) {
       let zf = 6.8;
       ctx.font = `600 ${zf}px Segoe UI, sans-serif`;
-      let zw = ctx.measureText(def).width;
-      while (zw > 92 && zf > 4.2) { zf -= 0.4; ctx.font = `600 ${zf}px Segoe UI, sans-serif`; zw = ctx.measureText(def).width; }
-      ctx.fillStyle = "rgba(226,233,255,0.9)";
-      ctx.fillText(def, 52, 70);
+      while (ctx.measureText(def).width > MAXW && zf > 3.6) { zf -= 0.4; ctx.font = `600 ${zf}px Segoe UI, sans-serif`; }
+      ctx.fillStyle = "rgba(226,233,255,0.92)";
+      ctx.fillText(ctx.measureText(def).width > MAXW ? clipEllipsis(ctx, def, MAXW) : def, 52, cursor);
+      cursor += Math.max(8.5, zf * 1.4);
     }
-    // example sentence (max 2 lines, ellipsis)
-    ctx.font = "500 4.8px Segoe UI, sans-serif";
-    const words = (meta.navEx || "").split(" ");
-    const lines = [];
-    let cur = "";
-    for (const w of words) {
-      const trial = cur ? `${cur} ${w}` : w;
-      if (ctx.measureText(trial).width > 88 && cur) { lines.push(cur); cur = w; } else cur = trial;
+    // 4) example sentence — up to 3 lines, font shrinks before any ellipsis
+    let ef = 4.8, exLines = null;
+    for (; ef >= 3.2; ef -= 0.4) {
+      ctx.font = `500 ${ef}px Segoe UI, sans-serif`;
+      exLines = navWrapLines(ctx, meta.navEx || "", MAXW, 3, false);
+      if (exLines) break;
     }
-    if (cur) lines.push(cur);
-    if (lines.length > 2) {
-      let last = lines[1];
-      while (ctx.measureText(`${last} …`).width > 88 && last.length > 1) last = last.slice(0, -1);
-      lines.length = 2;
-      lines[1] = `${last} …`;
+    if (!exLines) {
+      ctx.font = `500 ${ef}px Segoe UI, sans-serif`;
+      exLines = navWrapLines(ctx, meta.navEx || "", MAXW, 3, true);
     }
-    ctx.fillStyle = "rgba(255,255,255,0.82)";
-    lines.forEach((ln, i) => ctx.fillText(ln, 52, 84 + i * 8.5));
-    // title pill (lowered — medallion zone is the word card now)
-    const title = meta.title || style.title;
-    ctx.font = "800 8px Segoe UI, sans-serif";
-    let tw = ctx.measureText(title).width, tfz = 8;
-    while (tw > 82 && tfz > 5) { tfz -= 0.4; ctx.font = `800 ${tfz}px Segoe UI, sans-serif`; tw = ctx.measureText(title).width; }
-    ctx.fillStyle = "rgba(6,6,26,0.58)";
-    rrect(ctx, 52 - tw / 2 - 6, 104, tw + 12, 15, 3.2);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(title, 52, 111.6);
+    const exStep = Math.max(5.6, ef * 1.5);
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    exLines.forEach((ln, i) => ctx.fillText(ln, 52, cursor + i * exStep));
+    // (no title pill here — the deck label lives in the app header)
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
   }
@@ -794,10 +816,10 @@
     glState.spin *= eco ? 0 : Math.exp(-dt * 3.4);
     if (Math.abs(glState.spin) < 0.001) glState.spin = 0;
 
-    const loose = navMode ? 0 : 1 - glState.face; // nav pouch: front-facing, no idle sway
-    const yaw = (eco ? 0 : 0.44 * Math.sin(t * 0.85)) * loose - 6.2 * glState.spin * Math.abs(glState.spin) * (navMode ? 0.18 : 1);
-    const pitch = (eco ? 0 : 0.09 * Math.sin(t * 0.6 + 1) - 0.05) * loose;
-    const roll = -0.07 * loose;
+    const loose = navMode ? 1 : 1 - glState.face; // nav pouch keeps a gentle life of its own
+    const yaw = (eco ? 0 : (navMode ? 0.055 : 0.44) * Math.sin(t * (navMode ? 0.55 : 0.85))) * loose - 6.2 * glState.spin * Math.abs(glState.spin) * (navMode ? 0.18 : 1);
+    const pitch = (eco ? 0 : (navMode ? 0.03 : 0.09) * Math.sin(t * 0.6 + 1) - (navMode ? 0 : 0.05)) * loose;
+    const roll = eco ? 0 : navMode ? 0.02 * Math.sin(t * 0.45) : -0.07 * loose;
 
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const cx = Math.cos(pitch), sx = Math.sin(pitch);
@@ -815,8 +837,8 @@
     gl.uniform1f(u.uAspect, c.width / c.height);
     gl.uniform1f(u.uTear, glState.progress);
     gl.uniform1f(u.uKappa, 0.55 + 1.25 * glState.progress);
-    gl.uniform1f(u.uScale, 1 - 0.4 * Math.abs(glState.spin) * (navMode ? 0.35 : 1));
-    gl.uniform1f(u.uYShift, navMode && !eco ? 0.16 + 0.02 * Math.sin(t * 0.9) : 0.16); // gentle float in nav mode
+    gl.uniform1f(u.uScale, (navMode ? 1.18 : 1) - 0.4 * Math.abs(glState.spin) * (navMode ? 0.35 : 1) + (navMode && !eco ? 0.012 * Math.sin(t * 0.7) : 0)); // nav: pouch fills the frame + gentle breathing
+    gl.uniform1f(u.uYShift, navMode && !eco ? 0.16 + 0.03 * Math.sin(t * 0.8) : 0.16); // gentle float in nav mode
     gl.uniform1f(u.uTime, t);
     gl.uniform1f(u.uSpin, currentMeta.themeKey === "ALL" && !navMode ? -99.0 : -2000.0); // nav face: no Earth globe over the word
 
