@@ -113,7 +113,7 @@ const state = {
   spotlightItem: null,
 
   deckFilters: ["ALL"], deckUnits: ["ALL"], deckPosList: ["ALL"], deckMulti: false, deckUnitOpen: false, deckPosOpen: false,
-  deck: [], cardIdx: 0, deckLastCardId: "", revealed: false, blindMode: false, autoPlay: true, slowMode: false, excludeKnown: false,
+  deck: [], cardIdx: 0, deckLastCardId: "", revealed: false, blindMode: false, autoPlay: true, slowMode: false, excludeKnown: false, showTimeline: false,
   packMode: true, packSize: 5, packPending: true, inPackCeremony: false, packCardsList: [], packCardPos: 0,
 
   gameFilters: ["ALL"], gameUnits: ["ALL"], gamePosList: ["ALL"], gameMulti: false,
@@ -325,6 +325,7 @@ const autoPlayToggleBtn = document.getElementById("autoPlayToggle");
 const blindToggleBtn = document.getElementById("blindToggle");
 const shuffleBtn = document.getElementById("shuffleBtn");
 const excludeKnownToggleBtn = document.getElementById("excludeKnownToggle");
+const timelineToggleBtn = document.getElementById("timelineToggle");
 const autoShadowBtn = document.getElementById("autoShadowBtn");
 
 // Tab 3 & View 5 Elements
@@ -745,6 +746,7 @@ function loadProgress() {
       if (typeof p.packMode === "boolean") state.packMode = p.packMode;
       if (typeof p.packSize === "number") state.packSize = Math.max(1, Math.min(5, Math.round(p.packSize)));
       if (typeof p.excludeKnown === "boolean") state.excludeKnown = p.excludeKnown;
+      if (typeof p.showTimeline === "boolean") state.showTimeline = p.showTimeline;
 
       if (p.hand === "left" || p.hand === "right") state.hand = p.hand;
       if (p.fsWord) state.fsWord = p.fsWord;
@@ -804,6 +806,7 @@ function saveProgress() {
         packMode: state.packMode,
         packSize: state.packSize,
         excludeKnown: state.excludeKnown,
+        showTimeline: state.showTimeline,
         hand: state.hand,
         fsWord: state.fsWord,
         fsArt: state.fsArt,
@@ -2626,7 +2629,7 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
   blindHintEl.classList.toggle("hidden", !hideWord);
 
   if (cardTimelineBox) {
-    const showTl = !hideWord;
+    const showTl = state.showTimeline && !hideWord;
     cardTimelineBox.classList.toggle("hidden", !showTl);
     if (showTl) {
       const stageNames = ["Neu", "1 T.", "3 T.", "7 T.", "14 T.", "30 T."];
@@ -3847,6 +3850,7 @@ function syncPracticeToggles() {
   blindToggleBtn.classList.toggle("active", state.blindMode);
   if (packModeToggleBtn) packModeToggleBtn.classList.toggle("active", state.packMode);
   if (excludeKnownToggleBtn) excludeKnownToggleBtn.classList.toggle("active", state.excludeKnown);
+  if (timelineToggleBtn) timelineToggleBtn.classList.toggle("active", state.showTimeline);
 }
 
 if (practiceToolsExpandBtn && practiceToolsMore && practiceToolsBar) {
@@ -3875,6 +3879,17 @@ if (excludeKnownToggleBtn) {
     saveProgress();
     buildPracticeDeck(false, false);
     showToast(state.excludeKnown ? "🙈 Gekonnte ausgeblendet" : "👀 Alle Wörter im Deck");
+  });
+}
+
+if (timelineToggleBtn) {
+  timelineToggleBtn.addEventListener("click", () => {
+    playSfx("tap");
+    state.showTimeline = !state.showTimeline;
+    syncPracticeToggles();
+    saveProgress();
+    renderPracticeCard(false);
+    showToast(state.showTimeline ? "⏱️ Lern-Info AN" : "⏱️ Lern-Info AUS");
   });
 }
 
