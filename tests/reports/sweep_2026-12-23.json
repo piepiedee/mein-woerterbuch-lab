@@ -1,5 +1,5 @@
 {
-  "run": "2026-12-23T02:27:13.670Z",
+  "run": "2026-12-23T11:11:26.784Z",
   "date": "2026-12-23",
   "url": "http://localhost:8000/index.html",
   "viewport": "390x844",
@@ -18,211 +18,211 @@
       "id": "A1",
       "name": "⚙️ Stand quick menu opens",
       "status": "pass",
-      "ms": 433
+      "ms": 448
     },
     {
       "id": "A2",
       "name": "📊 Quick menu → Stand page",
       "status": "pass",
-      "ms": 385
+      "ms": 383
     },
     {
       "id": "A3",
       "name": "Theme swatch click → active + persisted",
       "status": "pass",
-      "ms": 686
+      "ms": 685
     },
     {
       "id": "A4",
       "name": "Density segment → active moves",
       "status": "pass",
-      "ms": 361
+      "ms": 364
     },
     {
       "id": "A5",
       "name": "Size segment → active moves",
       "status": "pass",
-      "ms": 388
+      "ms": 384
     },
     {
       "id": "A6",
       "name": "Font segment → active moves",
       "status": "pass",
-      "ms": 408
+      "ms": 405
     },
     {
       "id": "A7",
       "name": "SFX segment → active moves",
       "status": "pass",
-      "ms": 368
+      "ms": 363
     },
     {
       "id": "A8",
       "name": "Definition-language segment → active moves",
       "status": "pass",
-      "ms": 369
+      "ms": 359
     },
     {
       "id": "A9",
       "name": "🐾 Secret door opens & closes again",
       "status": "pass",
-      "ms": 1071
+      "ms": 1031
     },
     {
       "id": "A10",
       "name": "Backup buttons all exist",
       "status": "pass",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "A11",
       "name": "📋 Export → toast shown (clipboard may degrade gracefully)",
       "status": "pass",
-      "ms": 791
+      "ms": 783
     },
     {
       "id": "A12",
       "name": "📥 Import opens prompt → auto-cancelled, page survives",
       "status": "pass",
-      "ms": 778
+      "ms": 764
     },
     {
       "id": "A13",
       "name": "🗑️ Reset asks confirm → cancelled, progress intact",
       "status": "pass",
-      "ms": 765
+      "ms": 773
     },
     {
       "id": "B1a",
       "name": "ℹ️ Info modal opens (dict)",
       "status": "pass",
-      "ms": 1674
+      "ms": 1681
     },
     {
       "id": "B1b",
       "name": "ℹ️ Info modal closes via ✖️",
       "status": "pass",
-      "ms": 363
+      "ms": 361
     },
     {
       "id": "B1c",
       "name": "ℹ️ Info modal closes via backdrop click",
       "status": "pass",
-      "ms": 1142
+      "ms": 1138
     },
     {
       "id": "B2a",
       "name": "📜 Audit modal opens (stats)",
       "status": "pass",
-      "ms": 1439
+      "ms": 1428
     },
     {
       "id": "B2b",
       "name": "📜 Audit modal closes via ✖️",
       "status": "pass",
-      "ms": 356
+      "ms": 364
     },
     {
       "id": "B2c",
       "name": "📜 Audit modal closes via backdrop click",
       "status": "pass",
-      "ms": 721
+      "ms": 722
     },
     {
       "id": "B3a",
       "name": "🎛️ Podcast modal opens",
       "status": "pass",
-      "ms": 2017
+      "ms": 2030
     },
     {
       "id": "B3b",
       "name": "🎛️ Podcast modal closes via ✖️",
       "status": "pass",
-      "ms": 456
+      "ms": 454
     },
     {
       "id": "B3c",
       "name": "🎛️ Podcast modal closes via backdrop click",
       "status": "pass",
-      "ms": 1039
+      "ms": 1067
     },
     {
       "id": "B4a",
       "name": "🐾 Cat roster opens (garden)",
       "status": "pass",
-      "ms": 1111
+      "ms": 1108
     },
     {
       "id": "B4b",
       "name": "🐾 Cat roster closes via ✖️",
       "status": "pass",
-      "ms": 392
+      "ms": 385
     },
     {
       "id": "B4c",
       "name": "🐾 Cat roster closes via backdrop click",
       "status": "pass",
-      "ms": 772
+      "ms": 788
     },
     {
       "id": "B5a",
       "name": "🧩 Game modal opens (grammar drill)",
       "status": "pass",
-      "ms": 2239
+      "ms": 2248
     },
     {
       "id": "B5b",
       "name": "🧩 Game modal closes via ✖️",
       "status": "pass",
-      "ms": 415
+      "ms": 399
     },
     {
       "id": "C1",
       "name": "Search 'haus' → results render",
       "status": "pass",
-      "ms": 1823
+      "ms": 1856
     },
     {
       "id": "C2",
       "name": "✖️ Clear button appears & restores list",
       "status": "pass",
-      "ms": 1085
+      "ms": 1078
     },
     {
       "id": "C3",
       "name": "🔽 Scope row toggles open/closed",
       "status": "pass",
-      "ms": 1060
+      "ms": 1035
     },
     {
       "id": "D1",
       "name": "Nav → Laut Lesen",
       "status": "pass",
-      "ms": 466
+      "ms": 440
     },
     {
       "id": "D2",
       "name": "Nav → Spiele",
       "status": "pass",
-      "ms": 372
+      "ms": 370
     },
     {
       "id": "D3",
       "name": "Nav → Garten",
       "status": "pass",
-      "ms": 374
+      "ms": 367
     },
     {
       "id": "D4",
       "name": "Search pill → back to dict",
       "status": "pass",
-      "ms": 399
+      "ms": 387
     },
     {
       "id": "Z1",
       "name": "All 5 modals closed at end",
       "status": "pass",
-      "ms": 5
+      "ms": 2
     },
     {
       "id": "Z2",

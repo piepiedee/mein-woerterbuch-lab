@@ -113,7 +113,7 @@ const state = {
   spotlightItem: null,
 
   deckFilters: ["ALL"], deckUnits: ["ALL"], deckPosList: ["ALL"], deckMulti: false, deckUnitOpen: false, deckPosOpen: false,
-  deck: [], cardIdx: 0, deckLastCardId: "", revealed: false, blindMode: false, autoPlay: true, slowMode: false, excludeKnown: false, showTimeline: false,
+  deck: [], cardIdx: 0, deckLastCardId: "", revealed: false, blindMode: false, autoPlay: true, slowMode: false, excludeKnown: false, showTimeline: false, swipeJudge: true,
   packMode: true, packSize: 5, packPending: true, inPackCeremony: false, packCardsList: [], packCardPos: 0,
 
   gameFilters: ["ALL"], gameUnits: ["ALL"], gamePosList: ["ALL"], gameMulti: false,
@@ -326,6 +326,7 @@ const blindToggleBtn = document.getElementById("blindToggle");
 const shuffleBtn = document.getElementById("shuffleBtn");
 const excludeKnownToggleBtn = document.getElementById("excludeKnownToggle");
 const timelineToggleBtn = document.getElementById("timelineToggle");
+const swipeModeToggleBtn = document.getElementById("swipeModeToggle");
 const autoShadowBtn = document.getElementById("autoShadowBtn");
 
 // Tab 3 & View 5 Elements
@@ -747,6 +748,7 @@ function loadProgress() {
       if (typeof p.packSize === "number") state.packSize = Math.max(1, Math.min(5, Math.round(p.packSize)));
       if (typeof p.excludeKnown === "boolean") state.excludeKnown = p.excludeKnown;
       if (typeof p.showTimeline === "boolean") state.showTimeline = p.showTimeline;
+      if (typeof p.swipeJudge === "boolean") state.swipeJudge = p.swipeJudge;
 
       if (p.hand === "left" || p.hand === "right") state.hand = p.hand;
       if (p.fsWord) state.fsWord = p.fsWord;
@@ -807,6 +809,7 @@ function saveProgress() {
         packSize: state.packSize,
         excludeKnown: state.excludeKnown,
         showTimeline: state.showTimeline,
+        swipeJudge: state.swipeJudge,
         hand: state.hand,
         fsWord: state.fsWord,
         fsArt: state.fsArt,
@@ -2882,12 +2885,25 @@ studyCardEl.addEventListener("touchmove", (e) => {
   studyCardEl.style.setProperty("--swipe-x", `${dx.toFixed(1)}px`);
   studyCardEl.style.setProperty("--swipe-y", `${(dy * 0.25).toFixed(1)}px`);
   studyCardEl.style.setProperty("--swipe-angle", `${ang.toFixed(2)}deg`);
-  stampRightEl.style.opacity = String(Math.min(1, Math.max(0, (dx - 16) / 85)));
-  stampLeftEl.style.opacity = String(Math.min(1, Math.max(0, (-dx - 16) / 85)));
+  const judge = state.swipeJudge;
+  stampRightEl.style.opacity = judge ? String(Math.min(1, Math.max(0, (dx - 16) / 85))) : "0";
+  stampLeftEl.style.opacity = judge ? String(Math.min(1, Math.max(0, (-dx - 16) / 85))) : "0";
 }, { passive: true });
 
 studyCardEl.addEventListener("touchend", (e) => {
-  if (!isSwiping) { swipeActive = false; return; }
+  if (!isSwiping) {
+    swipeActive = false;
+    studyCardEl.classList.remove("tilting");
+    studyCardEl.style.removeProperty("--rx");
+    studyCardEl.style.removeProperty("--ry");
+    const rawDy = e.changedTouches[0].clientY - swipeStartY;
+    if (rawDy < -60 && state.deck.length && !state.revealed) {
+      playSfx("tap");
+      state.revealed = true;
+      renderPracticeCard(false, false);
+    }
+    return;
+  }
   suppressCardTapUntil = Date.now() + 260;
   const dx = e.changedTouches[0].clientX - swipeStartX;
   const dy = (e.changedTouches[0].clientY - swipeStartY) * 0.25;
@@ -2895,9 +2911,11 @@ studyCardEl.addEventListener("touchend", (e) => {
   isSwiping = false;
 
   if (dx > 70) {
-    slideAndRun(1, () => markCard("known", true), dx, dy);
+    if (state.swipeJudge) slideAndRun(1, () => markCard("known", true), dx, dy);
+    else slideAndRun(1, () => stepCard(1, true), dx, dy);
   } else if (dx < -70) {
-    slideAndRun(-1, () => markCard("again", true), dx, dy);
+    if (state.swipeJudge) slideAndRun(-1, () => markCard("again", true), dx, dy);
+    else slideAndRun(-1, () => stepCard(-1, true), dx, dy);
   } else {
     resetSwipeVisual();
   }
@@ -3851,6 +3869,7 @@ function syncPracticeToggles() {
   if (packModeToggleBtn) packModeToggleBtn.classList.toggle("active", state.packMode);
   if (excludeKnownToggleBtn) excludeKnownToggleBtn.classList.toggle("active", state.excludeKnown);
   if (timelineToggleBtn) timelineToggleBtn.classList.toggle("active", state.showTimeline);
+  if (swipeModeToggleBtn) swipeModeToggleBtn.classList.toggle("active", state.swipeJudge);
 }
 
 if (practiceToolsExpandBtn && practiceToolsMore && practiceToolsBar) {
@@ -3890,6 +3909,16 @@ if (timelineToggleBtn) {
     saveProgress();
     renderPracticeCard(false);
     showToast(state.showTimeline ? "⏱️ Lern-Info AN" : "⏱️ Lern-Info AUS");
+  });
+}
+
+if (swipeModeToggleBtn) {
+  swipeModeToggleBtn.addEventListener("click", () => {
+    playSfx("tap");
+    state.swipeJudge = !state.swipeJudge;
+    syncPracticeToggles();
+    saveProgress();
+    showToast(state.swipeJudge ? "🔄 Wisch = Bewerten (🔁 Noch mal / ✅ Kann ich)" : "🔄 Wisch = Blättern (⬅️ zurück / ➡️ vor)");
   });
 }
 

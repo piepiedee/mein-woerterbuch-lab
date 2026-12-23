@@ -208,6 +208,7 @@
                         <span class="gender-tag" id="cardGender">das</span>
                         <span class="srs-dot" id="cardSrsDot" title="Lernstufe">🌱</span>
                         <span class="mem-pill hidden" id="cardMemoryPill" title="Erinnerungskraft">🧠 100%</span>
+                        <span class="deck-counter-inline" id="deckCounter">0/0</span>
                         <button class="star-btn" id="cardStarBtn" aria-label="Merken">⭐</button>
                       </div>
 
@@ -225,23 +226,6 @@
                           <div class="timeline-bar"><span class="timeline-dot" id="tlDot" style="left:8%"></span></div>
                         </div>
 
-                        <div class="card-audio-row compact-icons">
-                          <button class="audio-btn primary big-ico" id="cardPlayWord" aria-label="Wort hören">
-                            <span class="wave-bars"><i></i><i></i><i></i></span>
-                            <span>🔊</span>
-                          </button>
-                          <button class="audio-btn big-ico" id="cardPlayEx" aria-label="Satz hören">
-                            <span class="wave-bars"><i></i><i></i><i></i></span>
-                            <span>💬</span>
-                          </button>
-                          <button class="audio-btn echo-ico" id="cardRecordBtn" aria-label="Nachsprechen">🎤</button>
-                          <button class="audio-btn echo-self hidden" id="echoPlaySelfBtn" aria-label="Meine Stimme">🗣️</button>
-                          <button class="audio-btn echo-cmp hidden" id="echoReplayBtn" aria-label="Vergleich">🔁</button>
-                        </div>
-
-                        <div class="echo-status hidden" id="echoStatus"></div>
-                        <div class="shadow-status hidden" id="shadowStatus">🎙️</div>
-
                         <div class="card-answer hidden" id="cardAnswer">
                           <div class="card-zh" id="cardZh"></div>
                           <div class="card-ex" id="cardEx"></div>
@@ -253,6 +237,24 @@
                   </div>
                 </div>
               </article>
+            </div>
+
+            <div class="card-actions-row" id="cardActionsRow">
+              <div class="card-audio-row compact-icons">
+                <button class="audio-btn primary big-ico" id="cardPlayWord" aria-label="Wort hören">
+                  <span class="wave-bars"><i></i><i></i><i></i></span>
+                  <span>🔊</span>
+                </button>
+                <button class="audio-btn big-ico" id="cardPlayEx" aria-label="Satz hören">
+                  <span class="wave-bars"><i></i><i></i><i></i></span>
+                  <span>💬</span>
+                </button>
+                <button class="audio-btn echo-ico" id="cardRecordBtn" aria-label="Nachsprechen">🎤</button>
+                <button class="audio-btn echo-self hidden" id="echoPlaySelfBtn" aria-label="Meine Stimme">🗣️</button>
+                <button class="audio-btn echo-cmp hidden" id="echoReplayBtn" aria-label="Vergleich">🔁</button>
+              </div>
+              <div class="echo-status hidden" id="echoStatus"></div>
+              <div class="shadow-status hidden" id="shadowStatus">🎙️</div>
             </div>
 
             <div class="pack-cta-row hidden" id="packCtaRow">
@@ -302,16 +304,16 @@
             <div class="kb-switch-group">
               <div class="practice-tools icon-bar" id="practiceToolsBar">
                 <button class="tool-ico-btn shadow-pill" id="autoShadowBtn" aria-label="Auto-Lautlesen" title="Auto-Lautlesen">▶️</button>
-                <button class="tool-ico-btn" id="excludeKnownToggle" aria-label="Ohne Gekonnte" title="„Kann ich“-Wörter ausblenden">🙈</button>
+                <button class="tool-ico-btn active" id="swipeModeToggle" aria-label="Wisch-Modus" title="Wischen: Bewerten oder Blättern">🔄</button>
+                <button class="tool-ico-btn" id="excludeKnownToggle" aria-label="Ohne Gekonnte" title="„Kann ich"-Wörter ausblenden">🙈</button>
                 <button class="tool-ico-btn active" id="packModeToggle" aria-label="Pack-Modus" title="3D Pack-Ritual an/aus">🎁</button>
-                <button class="tool-ico-btn" id="timelineToggle" aria-label="Lern-Info" title="Lernstufe ein/aus">⏱️</button>
-                <span class="deck-counter-inline" id="deckCounter">0/0</span>
+                <button class="tool-ico-btn expand-tools-btn" id="practiceToolsExpandBtn" aria-label="Mehr Optionen" title="Mehr Werkzeuge">➡️</button>
                 <div class="practice-tools-more hidden" id="practiceToolsMore">
+                  <button class="tool-ico-btn" id="timelineToggle" aria-label="Lern-Info" title="Lernstufe ein/aus">⏱️</button>
                   <button class="tool-ico-btn active" id="autoPlayToggle" aria-label="Auto-Ton" title="Auto-Ton">⚡</button>
                   <button class="tool-ico-btn" id="blindToggle" aria-label="Hör-Modus" title="Hör-Modus">🎧</button>
                   <button class="tool-ico-btn" id="shuffleBtn" aria-label="Mischen" title="Mischen">🔀</button>
                 </div>
-                <button class="tool-ico-btn expand-tools-btn" id="practiceToolsExpandBtn" aria-label="Mehr Optionen" title="Mehr Werkzeuge">➡️</button>
               </div>
               <button class="info-dot-btn mini-dock-info" data-info="practice" aria-label="Info">ℹ️</button>
             </div>
