@@ -2574,7 +2574,8 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
   const srsStage = getSrsStage(item.id);
   const srsCls = srsStage >= 5 ? " srs-crown" : srsStage >= 2 ? " srs-mid" : "";
   deckCounterEl.textContent = `${state.cardIdx + 1}/${state.deck.length}`;
-  studyCardEl.className = `study-card g-${item.g}${srsCls}`;
+  const navBag = !state.swipeJudge;
+  studyCardEl.className = `study-card g-${item.g}${srsCls}${navBag ? " nav-bag" : ""}`;
 
   const twinklesEl = document.getElementById("cardTwinkles");
   if (twinklesEl) {
@@ -2648,9 +2649,10 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
     }
   }
 
-  cardAnswerEl.classList.toggle("hidden", !state.revealed);
+  const showAnswer = state.revealed || navBag;
+  cardAnswerEl.classList.toggle("hidden", !showAnswer);
   cardAnswerEl.classList.toggle("slide-open", state.revealed);
-  revealBtn.classList.toggle("hidden", state.revealed);
+  revealBtn.classList.toggle("hidden", showAnswer);
 
   if (triggerAutoPlay && state.autoPlay && !state.shadowRunning) {
     playAudioFile(item.aw, item.w, cardPlayWordBtn);
@@ -2912,10 +2914,10 @@ studyCardEl.addEventListener("touchend", (e) => {
 
   if (dx > 70) {
     if (state.swipeJudge) slideAndRun(1, () => markCard("known", true), dx, dy);
-    else slideAndRun(1, () => stepCard(1, true), dx, dy);
+    else slideAndRun(1, () => stepCard(-1, true), dx, dy);
   } else if (dx < -70) {
     if (state.swipeJudge) slideAndRun(-1, () => markCard("again", true), dx, dy);
-    else slideAndRun(-1, () => stepCard(-1, true), dx, dy);
+    else slideAndRun(-1, () => stepCard(1, true), dx, dy);
   } else {
     resetSwipeVisual();
   }
@@ -3916,9 +3918,11 @@ if (swipeModeToggleBtn) {
   swipeModeToggleBtn.addEventListener("click", () => {
     playSfx("tap");
     state.swipeJudge = !state.swipeJudge;
+    if (state.swipeJudge) state.revealed = false;
+    renderPracticeCard(false, false);
     syncPracticeToggles();
     saveProgress();
-    showToast(state.swipeJudge ? "🔄 Wisch = Bewerten (🔁 Noch mal / ✅ Kann ich)" : "🔄 Wisch = Blättern (⬅️ zurück / ➡️ vor)");
+    showToast(state.swipeJudge ? "🔄 Wisch = Bewerten (🔁 Noch mal / ✅ Kann ich)" : "🔄 Wisch = Blättern (rechts = zurück, links = vor)");
   });
 }
 

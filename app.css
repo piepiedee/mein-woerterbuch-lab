@@ -1750,6 +1750,8 @@ html[data-hand="right"] .pack-cta-row { justify-content: flex-end; }
   0%, 100% { box-shadow: var(--shadow-lg), 0 0 12px 2px color-mix(in srgb, var(--accent) 16%, transparent); }
   50% { box-shadow: var(--shadow-lg), 0 0 24px 6px color-mix(in srgb, var(--accent) 30%, transparent); }
 }
+.study-card.nav-bag .card-face-surface { min-height: 380px; }
+.study-card.nav-bag .card-inner { animation: none; box-shadow: var(--shadow-lg), 0 0 30px 10px color-mix(in srgb, var(--accent) 36%, transparent); }
 .study-card.srs-crown .card-inner {
   padding: 4px;
   border: none;
@@ -1795,14 +1797,11 @@ html[data-hand="right"] .pack-cta-row { justify-content: flex-end; }
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.25;
+  opacity: 0.16;
   background: linear-gradient(115deg, transparent 20%, rgba(255,61,127,0.12) 36%, rgba(245,196,0,0.16) 48%, rgba(24,201,143,0.14) 60%, rgba(47,155,255,0.14) 72%, rgba(168,85,247,0.12) 84%, transparent 96%);
-  background-size: 200% 200%;
-  animation: holoDrift 9s linear infinite;
   mix-blend-mode: multiply;
 }
 [data-theme="night"] .holo-sheen { mix-blend-mode: screen; }
-@keyframes holoDrift { from { background-position: 0% 0%; } to { background-position: 200% 200%; } }
 .study-card.srs-mid .holo-sheen { opacity: 0.4; }
 .study-card.srs-crown .holo-sheen { opacity: 0.75; }
 
@@ -1885,7 +1884,6 @@ html[data-hand="right"] .pack-cta-row { justify-content: flex-end; }
   .study-card.foil .foil-skin,
   .study-card.dissolve .foil-skin,
   .study-card .card-inner,
-  .holo-sheen,
   .twinkles i { animation: none; }
 }
 
@@ -1927,7 +1925,8 @@ html[data-hand="right"] .pack-cta-row { justify-content: flex-end; }
 .blind-hint { font-size: 2rem; padding: 12px 24px; background: var(--bg-soft); border-radius: 16px; cursor: pointer; }
 
 .card-actions-row { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 2px 4px; }
-.card-audio-row.compact-icons { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; width: 100%; }
+.card-audio-row.compact-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.card-audio-row.compact-icons .audio-btn { width: 100%; height: 46px; font-size: 1.1rem; border-radius: 14px; }
 .audio-btn.big-ico { width: 52px; height: 42px; font-size: 1.12rem; border-radius: 13px; }
 .audio-btn.echo-ico { width: 48px; height: 42px; font-size: 1.1rem; border-radius: 13px; }
 .audio-btn.echo-ico.recording { background: #d93848; border-color: #d93848; color: #ffffff; animation: pulseRec 1s infinite ease-in-out; }
