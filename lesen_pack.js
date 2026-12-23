@@ -575,6 +575,8 @@
   let fxLast = 0;
   let fxRaf = 0;
   let fxDpr = 1;
+  let navMode = false;      // navigate-mode pouch: swipes change the word, no tear/open
+  let onSwipeCb = null;     // (dir) => void, dir 1 = swipe left (next), -1 = swipe right (prev)
 
   function queryEls() {
     if (els) return els;
@@ -1080,7 +1082,11 @@
       const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
       if (!grip.active) {
         if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 0.58) return;
-        if (grip.startRelY < 0.28 && dx > 0) {
+        if (navMode) {
+          grip.mode = "swipe";
+          grip.active = true;
+          glState.grip = false;
+        } else if (grip.startRelY < 0.28 && dx > 0) {
           grip.mode = "tear";
           grip.active = true;
           glState.grip = true;
@@ -1118,6 +1124,10 @@
       const wasTap = !grip.active && Math.hypot(dx, e.clientY - grip.y) < 10;
       clearGrip();
       els.packWrap.style.transform = "";
+      if (navMode) {
+        if (mode === "swipe" && Math.abs(dx) > 42 && typeof onSwipeCb === "function") onSwipeCb(dx < 0 ? 1 : -1);
+        return;
+      }
       if (mode === "swipe") {
         if (Math.abs(dx) > 42 && typeof onSwitchCb === "function") {
           onSwitchCb(dx < 0 ? 1 : -1);
@@ -1186,6 +1196,8 @@
     onOpenedCb = onOpened || null;
     onSkipCb = onSkip || null;
     onSwitchCb = onSwitch || null;
+    navMode = false;
+    onSwipeCb = null;
 
     if (els.dim) els.dim.style.opacity = "0";
     if (els.pileCount) els.pileCount.textContent = `×${currentMeta.count || 0}`;
@@ -1224,6 +1236,15 @@
     onOpenedCb = null;
     onSkipCb = null;
     onSwitchCb = null;
+    navMode = false;
+    onSwipeCb = null;
+  }
+
+  // Navigate mode: same 3D pouch, but horizontal swipes flip the word card instead of tearing it open.
+  function showNav(meta, onSwipe) {
+    show(meta, null, null, null);
+    navMode = true;
+    onSwipeCb = typeof onSwipe === "function" ? onSwipe : null;
   }
 
   function isVisible() {
@@ -1369,5 +1390,5 @@
     return url;
   }
 
-  window.LesenPack = { show, hide, updateMeta, packThumb, isVisible };
+  window.LesenPack = { show, hide, showNav, updateMeta, packThumb, isVisible };
 })();

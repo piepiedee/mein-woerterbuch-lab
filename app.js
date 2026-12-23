@@ -281,6 +281,7 @@ const packToSwipeBtn = document.getElementById("packToSwipeBtn");
 const packResultProg = document.getElementById("packResultProg");
 const packSkipAllBtn = document.getElementById("packSkipAllBtn");
 const packCtaRow = document.getElementById("packCtaRow");
+const navPackInfoEl = document.getElementById("navPackInfo");
 const packAutoPlayBtn = document.getElementById("packAutoPlayBtn");
 const packNextCtaBtn = document.getElementById("packNextCtaBtn");
 const packNextCtaLabel = document.getElementById("packNextCtaLabel");
@@ -308,6 +309,7 @@ const cardWordEl = document.getElementById("cardWord");
 const cardAnatomyEl = document.getElementById("cardAnatomy");
 const blindHintEl = document.getElementById("blindHint");
 const cardPlayWordBtn = document.getElementById("cardPlayWord");
+const navPackPlayBtn = document.getElementById("navPackPlayBtn");
 const cardPlayExBtn = document.getElementById("cardPlayEx");
 const cardRecordBtn = document.getElementById("cardRecordBtn");
 const echoPlaySelfBtn = document.getElementById("echoPlaySelfBtn");
@@ -2331,6 +2333,59 @@ function syncLesenViewClasses() {
       packNextCtaBtn.firstElementChild.textContent = isLast ? ICONS.gift : ICONS.sparkles;
     }
   }
+  syncNavPackView();
+}
+
+// --- Navigate mode on the 3D gift pouch: word floats over the bag, swipes flip cards ---
+let navPackActive = false;
+
+function updateNavPackInfo() {
+  const item = state.deck[state.cardIdx];
+  if (!item) return;
+  const wordEl = document.getElementById("navPackWord");
+  const genderEl = document.getElementById("navPackGender");
+  const zhEl = document.getElementById("navPackZh");
+  const exEl = document.getElementById("navPackEx");
+  if (wordEl) wordEl.innerHTML = renderGermanWordHtml(item);
+  const gLbl = item.g === "der" || item.g === "die" || item.g === "das" ? item.g : (getVerbMeta(item).isVerb ? "Verb" : "");
+  if (genderEl) { genderEl.textContent = gLbl; genderEl.classList.toggle("hidden", !gLbl); }
+  const def = getWordDefText(item);
+  if (zhEl) { zhEl.textContent = def || ""; zhEl.classList.toggle("hidden", !def); }
+  if (exEl) exEl.innerHTML = item.ex ? renderExampleWithTransHtml(item) : "—";
+}
+
+function onNavPackSwipe(dir) {
+  // dir 1 = swipe left (next word), -1 = swipe right (previous word) — same semantics as card swipes
+  if (!state.deck.length || state.shadowRunning) return;
+  stopAutoShadow(); resetEchoState();
+  state.cardIdx = (state.cardIdx + dir + state.deck.length) % state.deck.length;
+  const item = state.deck[state.cardIdx];
+  if (item) { state.deckLastCardId = item.id; saveProgress(); }
+  state.revealed = false;
+  updateNavPackInfo();
+  if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.updateMeta(getLesenPackMeta(), dir);
+}
+
+function syncNavPackView() {
+  if (!viewPracticeEl) return;
+  const packStageBusy = Boolean(state.packMode && state.packPending && state.deck.length > 0 && !state.shadowRunning);
+  const ceremonyBusy = Boolean(state.packMode && state.inPackCeremony && state.packCardsList.length > 0 && !packStageBusy && !state.shadowRunning);
+  const wantNav = Boolean(!state.swipeJudge && state.activeTab === "practice" && state.deck.length > 0 && window.LesenPack && !state.shadowRunning && !packStageBusy && !ceremonyBusy);
+  if (wantNav) {
+    navPackActive = true;
+    viewPracticeEl.classList.add("nav-pack-view");
+    if (lesenCardAreaEl) lesenCardAreaEl.classList.add("hidden");
+    if (!(window.LesenPack && window.LesenPack.isVisible())) window.LesenPack.showNav(getLesenPackMeta(), onNavPackSwipe);
+    updateNavPackInfo();
+    if (navPackInfoEl) navPackInfoEl.classList.remove("hidden");
+  } else if (navPackActive) {
+    navPackActive = false;
+    viewPracticeEl.classList.remove("nav-pack-view");
+    if (navPackInfoEl) navPackInfoEl.classList.add("hidden");
+    if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.hide();
+    if (lesenCardAreaEl) lesenCardAreaEl.classList.remove("hidden");
+    renderPracticeCard(false, false);
+  }
 }
 
 function stopPackAutoPlay() {
@@ -2489,8 +2544,8 @@ function presentLesenPackIfPending() {
   } else {
     if (window.LesenPack) window.LesenPack.hide();
     if (lesenDimEl) lesenDimEl.style.opacity = "0";
+    if (lesenCardAreaEl) lesenCardAreaEl.classList.remove("hidden");
     syncLesenViewClasses();
-    lesenCardAreaEl.classList.remove("hidden");
   }
 }
 
@@ -2574,8 +2629,7 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
   const srsStage = getSrsStage(item.id);
   const srsCls = srsStage >= 5 ? " srs-crown" : srsStage >= 2 ? " srs-mid" : "";
   deckCounterEl.textContent = `${state.cardIdx + 1}/${state.deck.length}`;
-  const navBag = !state.swipeJudge;
-  studyCardEl.className = `study-card g-${item.g}${srsCls}${navBag ? " nav-bag" : ""}`;
+  studyCardEl.className = `study-card g-${item.g}${srsCls}`;
 
   const twinklesEl = document.getElementById("cardTwinkles");
   if (twinklesEl) {
@@ -2649,7 +2703,7 @@ function renderPracticeCard(triggerAutoPlay = false, animateEnter = false) {
     }
   }
 
-  const showAnswer = state.revealed || navBag;
+  const showAnswer = state.revealed;
   cardAnswerEl.classList.toggle("hidden", !showAnswer);
   cardAnswerEl.classList.toggle("slide-open", state.revealed);
   revealBtn.classList.toggle("hidden", showAnswer);
@@ -2948,6 +3002,7 @@ function stopAutoShadow() {
   autoShadowBtn.classList.remove("running"); autoShadowBtn.textContent = "▶️";
   shadowStatusEl.classList.add("hidden");
   stopAudio();
+  syncNavPackView();
 }
 
 async function startAutoShadow() {
@@ -2957,6 +3012,7 @@ async function startAutoShadow() {
   const myRun = ++state.shadowRunId;
   autoShadowBtn.classList.add("running"); autoShadowBtn.textContent = ICONS.stop;
   shadowStatusEl.classList.remove("hidden");
+  syncNavPackView();
 
   while (state.shadowRunning && myRun === state.shadowRunId) {
     const item = state.deck[state.cardIdx];
@@ -3920,9 +3976,10 @@ if (swipeModeToggleBtn) {
     state.swipeJudge = !state.swipeJudge;
     if (state.swipeJudge) state.revealed = false;
     renderPracticeCard(false, false);
+    syncNavPackView();
     syncPracticeToggles();
     saveProgress();
-    showToast(state.swipeJudge ? "🔄 Wisch = Bewerten (🔁 Noch mal / ✅ Kann ich)" : "🔄 Wisch = Blättern (rechts = zurück, links = vor)");
+    showToast(state.swipeJudge ? "🔄 Wisch = Bewerten (🔁 Noch mal / ✅ Kann ich)" : "🎁 Pack-Wisch-Modus: wischen = nächste / vorherige Karte");
   });
 }
 
@@ -4016,6 +4073,12 @@ cardPlayWordBtn.addEventListener("click", (e) => {
   lastEchoTarget = "word";
   if (lastEchoUrl) echoStatusEl.textContent = "✅ Bereit · 🔁 vergleicht Wort";
   playAudioFile(state.deck[state.cardIdx].aw, state.deck[state.cardIdx].w, e.currentTarget);
+});
+
+if (navPackPlayBtn) navPackPlayBtn.addEventListener("click", () => {
+  const item = state.deck[state.cardIdx];
+  if (!item) return;
+  playAudioFile(item.aw, item.w, navPackPlayBtn);
 });
 
 cardPlayExBtn.addEventListener("click", (e) => {
