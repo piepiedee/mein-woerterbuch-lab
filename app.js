@@ -281,7 +281,7 @@ const packToSwipeBtn = document.getElementById("packToSwipeBtn");
 const packResultProg = document.getElementById("packResultProg");
 const packSkipAllBtn = document.getElementById("packSkipAllBtn");
 const packCtaRow = document.getElementById("packCtaRow");
-const navPackInfoEl = document.getElementById("navPackInfo");
+const navPackFootEl = document.getElementById("navPackFoot");
 const packAutoPlayBtn = document.getElementById("packAutoPlayBtn");
 const packNextCtaBtn = document.getElementById("packNextCtaBtn");
 const packNextCtaLabel = document.getElementById("packNextCtaLabel");
@@ -2336,22 +2336,18 @@ function syncLesenViewClasses() {
   syncNavPackView();
 }
 
-// --- Navigate mode on the 3D gift pouch: word floats over the bag, swipes flip cards ---
+// --- Navigate mode on the 3D gift pouch: the word is printed on the pouch face, swipes flip cards ---
 let navPackActive = false;
 
-function updateNavPackInfo() {
+function getNavPackMeta() {
+  const meta = getLesenPackMeta();
   const item = state.deck[state.cardIdx];
-  if (!item) return;
-  const wordEl = document.getElementById("navPackWord");
-  const genderEl = document.getElementById("navPackGender");
-  const zhEl = document.getElementById("navPackZh");
-  const exEl = document.getElementById("navPackEx");
-  if (wordEl) wordEl.innerHTML = renderGermanWordHtml(item);
-  const gLbl = item.g === "der" || item.g === "die" || item.g === "das" ? item.g : (getVerbMeta(item).isVerb ? "Verb" : "");
-  if (genderEl) { genderEl.textContent = gLbl; genderEl.classList.toggle("hidden", !gLbl); }
-  const def = getWordDefText(item);
-  if (zhEl) { zhEl.textContent = def || ""; zhEl.classList.toggle("hidden", !def); }
-  if (exEl) exEl.innerHTML = item.ex ? renderExampleWithTransHtml(item) : "—";
+  if (!item) return meta;
+  meta.navWord = item.w || getCoreHeadword(item) || "";
+  meta.navGender = item.g === "der" || item.g === "die" || item.g === "das" ? item.g : (getVerbMeta(item).isVerb ? "Verb" : "");
+  meta.navZh = getWordDefText(item) || "";
+  meta.navEx = item.ex || "";
+  return meta;
 }
 
 function onNavPackSwipe(dir) {
@@ -2362,8 +2358,7 @@ function onNavPackSwipe(dir) {
   const item = state.deck[state.cardIdx];
   if (item) { state.deckLastCardId = item.id; saveProgress(); }
   state.revealed = false;
-  updateNavPackInfo();
-  if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.updateMeta(getLesenPackMeta(), dir);
+  if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.updateMeta(getNavPackMeta(), dir);
 }
 
 function syncNavPackView() {
@@ -2375,13 +2370,13 @@ function syncNavPackView() {
     navPackActive = true;
     viewPracticeEl.classList.add("nav-pack-view");
     if (lesenCardAreaEl) lesenCardAreaEl.classList.add("hidden");
-    if (!(window.LesenPack && window.LesenPack.isVisible())) window.LesenPack.showNav(getLesenPackMeta(), onNavPackSwipe);
-    updateNavPackInfo();
-    if (navPackInfoEl) navPackInfoEl.classList.remove("hidden");
+    if (!(window.LesenPack && window.LesenPack.isVisible())) window.LesenPack.showNav(getNavPackMeta(), onNavPackSwipe);
+    else window.LesenPack.updateMeta(getNavPackMeta(), 0);
+    if (navPackFootEl) navPackFootEl.classList.remove("hidden");
   } else if (navPackActive) {
     navPackActive = false;
     viewPracticeEl.classList.remove("nav-pack-view");
-    if (navPackInfoEl) navPackInfoEl.classList.add("hidden");
+    if (navPackFootEl) navPackFootEl.classList.add("hidden");
     if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.hide();
     if (lesenCardAreaEl) lesenCardAreaEl.classList.remove("hidden");
     renderPracticeCard(false, false);

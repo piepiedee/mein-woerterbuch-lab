@@ -1321,37 +1321,13 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
   z-index: 5;
 }
 
-/* Navigate mode: the word card floats over the 3D gift bag (glass panel, swipes pass through) */
-.nav-pack-info {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(330px, 90vw);
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 14px 10px;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, #1b1030 62%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 10px 30px rgba(20, 12, 40, 0.45), 0 0 22px 4px color-mix(in srgb, var(--accent) 26%, transparent);
-  color: #f4ecff;
-  text-align: center;
-  pointer-events: none; /* drags must reach the pouch underneath */
-}
-.nav-pack-info.hidden { display: none; }
-.nav-pack-head { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.nav-pack-word { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.02em; }
-.nav-pack-gender { font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 24%, transparent); }
-.nav-pack-zh { font-size: 1rem; font-weight: 600; opacity: 0.92; }
-.nav-pack-ex { font-size: 0.85rem; line-height: 1.45; opacity: 0.85; }
-.nav-pack-hint { font-size: 0.7rem; opacity: 0.6; margin-top: 2px; }
-.nav-pack-info .nav-pack-play { pointer-events: auto; }
-.nav-pack-foot { display: flex; align-items: center; justify-content: center; gap: 10px; }
+/* Navigate mode: word printed on the pouch face; slim foot row (🔊 + hint) below the big bag */
+.nav-pack-foot { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; position: relative; z-index: 6; }
+.nav-pack-foot.hidden { display: none; }
+.nav-pack-hint { font-size: 0.72rem; font-weight: 600; opacity: 0.62; color: #f4ecff; }
+
+/* Nav view: the pouch takes the stage — front-facing, ~95% of the phone frame */
+#view-practice.nav-pack-view .lesen-pack-wrap { width: min(370px, 95vw); height: calc(min(370px, 95vw) * 1.28); }
 
 /* In navigate view the rating row + pack chrome step aside; only bag + word remain */
 #view-practice.nav-pack-view #swipeRateRow { display: none !important; }

@@ -89,6 +89,73 @@
     },
   };
 
+  // Navigate mode: print the word card straight onto the pouch face (big front-facing pouch)
+  function drawNavFace(ctx, meta, style) {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    // gender chip (der/die/das colors, purple for verbs)
+    const gCol = { der: ["#1d4590", "#eef6ff"], die: ["#9b1c2c", "#fde9eb"], das: ["#145a32", "#e2f5ea"] }[meta.navGender] || ["#4c1d95", "#f3e8ff"];
+    ctx.font = "800 5.5px Segoe UI, sans-serif";
+    const gw = ctx.measureText(meta.navGender || "").width + 9;
+    ctx.fillStyle = gCol[0];
+    rrect(ctx, 52 - gw / 2, 30, gw, 9.5, 2.8);
+    ctx.fill();
+    ctx.fillStyle = gCol[1];
+    ctx.fillText(meta.navGender || "", 52, 34.9);
+    // word (auto-fit to the pouch face width)
+    let fz = 13;
+    ctx.font = `800 ${fz}px Segoe UI, sans-serif`;
+    let ww = ctx.measureText(meta.navWord).width;
+    while (ww > 92 && fz > 7.5) { fz -= 0.5; ctx.font = `800 ${fz}px Segoe UI, sans-serif`; ww = ctx.measureText(meta.navWord).width; }
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,20,0.55)";
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(meta.navWord, 52, 55);
+    ctx.restore();
+    // meaning (zh/en per defLang, auto-fit)
+    const def = meta.navZh || "";
+    if (def) {
+      let zf = 6.8;
+      ctx.font = `600 ${zf}px Segoe UI, sans-serif`;
+      let zw = ctx.measureText(def).width;
+      while (zw > 92 && zf > 4.2) { zf -= 0.4; ctx.font = `600 ${zf}px Segoe UI, sans-serif`; zw = ctx.measureText(def).width; }
+      ctx.fillStyle = "rgba(226,233,255,0.9)";
+      ctx.fillText(def, 52, 70);
+    }
+    // example sentence (max 2 lines, ellipsis)
+    ctx.font = "500 4.8px Segoe UI, sans-serif";
+    const words = (meta.navEx || "").split(" ");
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const trial = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(trial).width > 88 && cur) { lines.push(cur); cur = w; } else cur = trial;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > 2) {
+      let last = lines[1];
+      while (ctx.measureText(`${last} …`).width > 88 && last.length > 1) last = last.slice(0, -1);
+      lines.length = 2;
+      lines[1] = `${last} …`;
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.82)";
+    lines.forEach((ln, i) => ctx.fillText(ln, 52, 84 + i * 8.5));
+    // title pill (lowered — medallion zone is the word card now)
+    const title = meta.title || style.title;
+    ctx.font = "800 8px Segoe UI, sans-serif";
+    let tw = ctx.measureText(title).width, tfz = 8;
+    while (tw > 82 && tfz > 5) { tfz -= 0.4; ctx.font = `800 ${tfz}px Segoe UI, sans-serif`; tw = ctx.measureText(title).width; }
+    ctx.fillStyle = "rgba(6,6,26,0.58)";
+    rrect(ctx, 52 - tw / 2 - 6, 104, tw + 12, 15, 3.2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(title, 52, 111.6);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
   function paintPackLabel(canvas, back, meta) {
     const ctx = canvas.getContext("2d");
     const s = canvas.width / 104;
@@ -148,6 +215,9 @@
       return;
     }
 
+    if (meta.navWord) {
+      drawNavFace(ctx, meta, style);
+    } else {
     // Center Medallion (or Atmospheric Halo behind 3D WebGL Earth for "ALL" Pack)
     const cx = 52, cy = 64, mRad = 24;
     if (meta.themeKey === "ALL") {
@@ -202,8 +272,10 @@
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.fillText(title, 52, 105.6);
+    }
 
-    // Card Count Badge
+    // Card Count Badge (skipped on the nav face — the word card owns the surface)
+    if (!meta.navWord) {
     const cntText = `${meta.count || 0} Karten`;
     ctx.font = "800 6.5px Segoe UI, sans-serif";
     const cw = ctx.measureText(cntText).width + 7;
@@ -214,7 +286,9 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(cntText, 101.5 - cw, 24.8);
+    }
 
+    if (!meta.navWord) {
     // Mini Level / SRS Row
     const chips = [
       ["der", "#1d4590", "#eef6ff"],
@@ -232,6 +306,7 @@
       ctx.textBaseline = "middle";
       ctx.fillText(lbl, rx + 7.5, 122.9);
       rx += 18.5;
+    }
     }
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -719,8 +794,8 @@
     glState.spin *= eco ? 0 : Math.exp(-dt * 3.4);
     if (Math.abs(glState.spin) < 0.001) glState.spin = 0;
 
-    const loose = 1 - glState.face;
-    const yaw = (eco ? 0 : 0.44 * Math.sin(t * 0.85)) * loose - 6.2 * glState.spin * Math.abs(glState.spin);
+    const loose = navMode ? 0 : 1 - glState.face; // nav pouch: front-facing, no idle sway
+    const yaw = (eco ? 0 : 0.44 * Math.sin(t * 0.85)) * loose - 6.2 * glState.spin * Math.abs(glState.spin) * (navMode ? 0.18 : 1);
     const pitch = (eco ? 0 : 0.09 * Math.sin(t * 0.6 + 1) - 0.05) * loose;
     const roll = -0.07 * loose;
 
@@ -740,10 +815,10 @@
     gl.uniform1f(u.uAspect, c.width / c.height);
     gl.uniform1f(u.uTear, glState.progress);
     gl.uniform1f(u.uKappa, 0.55 + 1.25 * glState.progress);
-    gl.uniform1f(u.uScale, 1 - 0.4 * Math.abs(glState.spin));
-    gl.uniform1f(u.uYShift, 0.16);
+    gl.uniform1f(u.uScale, 1 - 0.4 * Math.abs(glState.spin) * (navMode ? 0.35 : 1));
+    gl.uniform1f(u.uYShift, navMode && !eco ? 0.16 + 0.02 * Math.sin(t * 0.9) : 0.16); // gentle float in nav mode
     gl.uniform1f(u.uTime, t);
-    gl.uniform1f(u.uSpin, currentMeta.themeKey === "ALL" ? -99.0 : -2000.0);
+    gl.uniform1f(u.uSpin, currentMeta.themeKey === "ALL" && !navMode ? -99.0 : -2000.0); // nav face: no Earth globe over the word
 
     const shine = Math.min(1, glState.progress * 3);
     gl.uniform3f(u.uGlow, glState.glow[0] * shine, glState.glow[1] * shine, glState.glow[2] * shine);
@@ -1390,5 +1465,5 @@
     return url;
   }
 
-  window.LesenPack = { show, hide, showNav, updateMeta, packThumb, isVisible };
+  window.LesenPack = { show, hide, showNav, updateMeta, packThumb, isVisible, debugMeta: () => currentMeta };
 })();
