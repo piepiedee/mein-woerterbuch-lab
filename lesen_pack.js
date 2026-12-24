@@ -89,95 +89,6 @@
     },
   };
 
-  // Navigate mode: word card printed on the pouch face (full-frame pouch)
-  function clipEllipsis(ctx, s, maxW) {
-    let out = s;
-    while (ctx.measureText(`${out}…`).width > maxW && out.length > 1) out = out.slice(0, -1);
-    return `${out}…`;
-  }
-  // Greedy word-wrap; returns null when the text needs more than maxLines
-  // (unless allowClip merges the overflow into the last line with an ellipsis)
-  function navWrapLines(ctx, text, maxW, maxLines, allowClip) {
-    const words = String(text || "").split(" ");
-    const lines = [];
-    let cur = "";
-    for (const w of words) {
-      const trial = cur ? `${cur} ${w}` : w;
-      if (ctx.measureText(trial).width > maxW && cur) { lines.push(cur); cur = w; } else cur = trial;
-    }
-    if (cur) lines.push(cur);
-    if (lines.length <= maxLines) return lines;
-    if (!allowClip) return null;
-    const tail = lines.slice(maxLines - 1).join(" ");
-    lines.length = maxLines - 1;
-    lines.push(clipEllipsis(ctx, tail, maxW));
-    return lines;
-  }
-
-  function drawNavFace(ctx, meta, style) {
-    const MAXW = 96; // usable face width (face is 104 design units wide)
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    // 1) gender chip (der/die/das colors; purple for verbs / no article)
-    const gCol = { der: ["#1d4590", "#eef6ff"], die: ["#9b1c2c", "#fde9eb"], das: ["#145a32", "#e2f5ea"] }[meta.navGender] || ["#4c1d95", "#f3e8ff"];
-    ctx.font = "800 5.5px Segoe UI, sans-serif";
-    const gw = ctx.measureText(meta.navGender || "").width + 10;
-    ctx.fillStyle = gCol[0];
-    rrect(ctx, 52 - gw / 2, 29, gw, 10, 3);
-    ctx.fill();
-    ctx.fillStyle = gCol[1];
-    ctx.fillText(meta.navGender || "", 52, 34.2);
-    // 2) word — hero line, up to 2 lines; font shrinks until the wrap fits cleanly
-    //    (ellipsis only as a last resort at the minimum font size)
-    let fz = 12.5, wl = null;
-    for (; fz >= 4.2; fz -= 0.5) {
-      ctx.font = `800 ${fz}px Segoe UI, sans-serif`;
-      wl = navWrapLines(ctx, meta.navWord || "", MAXW, 2, false);
-      if (wl) break;
-    }
-    if (!wl) {
-      ctx.font = `800 ${fz}px Segoe UI, sans-serif`;
-      wl = navWrapLines(ctx, meta.navWord || "", MAXW, 2, true);
-    }
-    wl = wl.map((l) => (ctx.measureText(l).width > MAXW ? clipEllipsis(ctx, l, MAXW) : l));
-    const wlStep = Math.max(7, fz * 0.95);
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,20,0.55)";
-    ctx.shadowBlur = 3;
-    ctx.shadowOffsetY = 1;
-    ctx.fillStyle = "#ffffff";
-    wl.forEach((l, i) => ctx.fillText(l, 52, 52 + i * wlStep));
-    ctx.restore();
-    // 3) meaning (zh/en per defLang) — one line, auto-fit, never clipped
-    let cursor = 52 + (wl.length - 1) * wlStep + Math.max(9.5, fz * 0.8);
-    const def = meta.navZh || "";
-    if (def) {
-      let zf = 6.8;
-      ctx.font = `600 ${zf}px Segoe UI, sans-serif`;
-      while (ctx.measureText(def).width > MAXW && zf > 3.6) { zf -= 0.4; ctx.font = `600 ${zf}px Segoe UI, sans-serif`; }
-      ctx.fillStyle = "rgba(226,233,255,0.92)";
-      ctx.fillText(ctx.measureText(def).width > MAXW ? clipEllipsis(ctx, def, MAXW) : def, 52, cursor);
-      cursor += Math.max(8.5, zf * 1.4);
-    }
-    // 4) example sentence — up to 3 lines, font shrinks before any ellipsis
-    let ef = 4.8, exLines = null;
-    for (; ef >= 3.2; ef -= 0.4) {
-      ctx.font = `500 ${ef}px Segoe UI, sans-serif`;
-      exLines = navWrapLines(ctx, meta.navEx || "", MAXW, 3, false);
-      if (exLines) break;
-    }
-    if (!exLines) {
-      ctx.font = `500 ${ef}px Segoe UI, sans-serif`;
-      exLines = navWrapLines(ctx, meta.navEx || "", MAXW, 3, true);
-    }
-    const exStep = Math.max(5.6, ef * 1.5);
-    ctx.fillStyle = "rgba(255,255,255,0.8)";
-    exLines.forEach((ln, i) => ctx.fillText(ln, 52, cursor + i * exStep));
-    // (no title pill here — the deck label lives in the app header)
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-  }
-
   function paintPackLabel(canvas, back, meta) {
     const ctx = canvas.getContext("2d");
     const s = canvas.width / 104;
@@ -237,9 +148,6 @@
       return;
     }
 
-    if (meta.navWord) {
-      drawNavFace(ctx, meta, style);
-    } else {
     // Center Medallion (or Atmospheric Halo behind 3D WebGL Earth for "ALL" Pack)
     const cx = 52, cy = 64, mRad = 24;
     if (meta.themeKey === "ALL") {
@@ -294,10 +202,8 @@
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.fillText(title, 52, 105.6);
-    }
 
-    // Card Count Badge (skipped on the nav face — the word card owns the surface)
-    if (!meta.navWord) {
+    // Card Count Badge
     const cntText = `${meta.count || 0} Karten`;
     ctx.font = "800 6.5px Segoe UI, sans-serif";
     const cw = ctx.measureText(cntText).width + 7;
@@ -308,9 +214,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(cntText, 101.5 - cw, 24.8);
-    }
 
-    if (!meta.navWord) {
     // Mini Level / SRS Row
     const chips = [
       ["der", "#1d4590", "#eef6ff"],
@@ -328,7 +232,6 @@
       ctx.textBaseline = "middle";
       ctx.fillText(lbl, rx + 7.5, 122.9);
       rx += 18.5;
-    }
     }
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -672,8 +575,6 @@
   let fxLast = 0;
   let fxRaf = 0;
   let fxDpr = 1;
-  let navMode = false;      // navigate-mode pouch: swipes change the word, no tear/open
-  let onSwipeCb = null;     // (dir) => void, dir 1 = swipe left (next), -1 = swipe right (prev)
 
   function queryEls() {
     if (els) return els;
@@ -816,10 +717,10 @@
     glState.spin *= eco ? 0 : Math.exp(-dt * 3.4);
     if (Math.abs(glState.spin) < 0.001) glState.spin = 0;
 
-    const loose = navMode ? 1 : 1 - glState.face; // nav pouch keeps a gentle life of its own
-    const yaw = (eco ? 0 : (navMode ? 0.055 : 0.44) * Math.sin(t * (navMode ? 0.55 : 0.85))) * loose - 6.2 * glState.spin * Math.abs(glState.spin) * (navMode ? 0.18 : 1);
-    const pitch = (eco ? 0 : (navMode ? 0.03 : 0.09) * Math.sin(t * 0.6 + 1) - (navMode ? 0 : 0.05)) * loose;
-    const roll = eco ? 0 : navMode ? 0.02 * Math.sin(t * 0.45) : -0.07 * loose;
+    const loose = 1 - glState.face;
+    const yaw = (eco ? 0 : 0.44 * Math.sin(t * 0.85)) * loose - 6.2 * glState.spin * Math.abs(glState.spin);
+    const pitch = (eco ? 0 : 0.09 * Math.sin(t * 0.6 + 1) - 0.05) * loose;
+    const roll = -0.07 * loose;
 
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const cx = Math.cos(pitch), sx = Math.sin(pitch);
@@ -837,10 +738,10 @@
     gl.uniform1f(u.uAspect, c.width / c.height);
     gl.uniform1f(u.uTear, glState.progress);
     gl.uniform1f(u.uKappa, 0.55 + 1.25 * glState.progress);
-    gl.uniform1f(u.uScale, (navMode ? 1.18 : 1) - 0.4 * Math.abs(glState.spin) * (navMode ? 0.35 : 1) + (navMode && !eco ? 0.012 * Math.sin(t * 0.7) : 0)); // nav: pouch fills the frame + gentle breathing
-    gl.uniform1f(u.uYShift, navMode && !eco ? 0.16 + 0.03 * Math.sin(t * 0.8) : 0.16); // gentle float in nav mode
+    gl.uniform1f(u.uScale, 1 - 0.4 * Math.abs(glState.spin));
+    gl.uniform1f(u.uYShift, 0.16);
     gl.uniform1f(u.uTime, t);
-    gl.uniform1f(u.uSpin, currentMeta.themeKey === "ALL" && !navMode ? -99.0 : -2000.0); // nav face: no Earth globe over the word
+    gl.uniform1f(u.uSpin, currentMeta.themeKey === "ALL" ? -99.0 : -2000.0);
 
     const shine = Math.min(1, glState.progress * 3);
     gl.uniform3f(u.uGlow, glState.glow[0] * shine, glState.glow[1] * shine, glState.glow[2] * shine);
@@ -1179,11 +1080,7 @@
       const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
       if (!grip.active) {
         if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 0.58) return;
-        if (navMode) {
-          grip.mode = "swipe";
-          grip.active = true;
-          glState.grip = false;
-        } else if (grip.startRelY < 0.28 && dx > 0) {
+        if (grip.startRelY < 0.28 && dx > 0) {
           grip.mode = "tear";
           grip.active = true;
           glState.grip = true;
@@ -1221,10 +1118,6 @@
       const wasTap = !grip.active && Math.hypot(dx, e.clientY - grip.y) < 10;
       clearGrip();
       els.packWrap.style.transform = "";
-      if (navMode) {
-        if (mode === "swipe" && Math.abs(dx) > 42 && typeof onSwipeCb === "function") onSwipeCb(dx < 0 ? 1 : -1);
-        return;
-      }
       if (mode === "swipe") {
         if (Math.abs(dx) > 42 && typeof onSwitchCb === "function") {
           onSwitchCb(dx < 0 ? 1 : -1);
@@ -1293,8 +1186,6 @@
     onOpenedCb = onOpened || null;
     onSkipCb = onSkip || null;
     onSwitchCb = onSwitch || null;
-    navMode = false;
-    onSwipeCb = null;
 
     if (els.dim) els.dim.style.opacity = "0";
     if (els.pileCount) els.pileCount.textContent = `×${currentMeta.count || 0}`;
@@ -1333,15 +1224,6 @@
     onOpenedCb = null;
     onSkipCb = null;
     onSwitchCb = null;
-    navMode = false;
-    onSwipeCb = null;
-  }
-
-  // Navigate mode: same 3D pouch, but horizontal swipes flip the word card instead of tearing it open.
-  function showNav(meta, onSwipe) {
-    show(meta, null, null, null);
-    navMode = true;
-    onSwipeCb = typeof onSwipe === "function" ? onSwipe : null;
   }
 
   function isVisible() {
@@ -1487,5 +1369,5 @@
     return url;
   }
 
-  window.LesenPack = { show, hide, showNav, updateMeta, packThumb, isVisible, debugMeta: () => currentMeta };
+  window.LesenPack = { show, hide, updateMeta, packThumb, isVisible };
 })();

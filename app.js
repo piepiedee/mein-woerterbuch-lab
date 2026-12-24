@@ -281,7 +281,6 @@ const packToSwipeBtn = document.getElementById("packToSwipeBtn");
 const packResultProg = document.getElementById("packResultProg");
 const packSkipAllBtn = document.getElementById("packSkipAllBtn");
 const packCtaRow = document.getElementById("packCtaRow");
-const navPackFootEl = document.getElementById("navPackFoot");
 const packAutoPlayBtn = document.getElementById("packAutoPlayBtn");
 const packNextCtaBtn = document.getElementById("packNextCtaBtn");
 const packNextCtaLabel = document.getElementById("packNextCtaLabel");
@@ -309,7 +308,6 @@ const cardWordEl = document.getElementById("cardWord");
 const cardAnatomyEl = document.getElementById("cardAnatomy");
 const blindHintEl = document.getElementById("blindHint");
 const cardPlayWordBtn = document.getElementById("cardPlayWord");
-const navPackPlayBtn = document.getElementById("navPackPlayBtn");
 const cardPlayExBtn = document.getElementById("cardPlayEx");
 const cardRecordBtn = document.getElementById("cardRecordBtn");
 const echoPlaySelfBtn = document.getElementById("echoPlaySelfBtn");
@@ -2333,54 +2331,6 @@ function syncLesenViewClasses() {
       packNextCtaBtn.firstElementChild.textContent = isLast ? ICONS.gift : ICONS.sparkles;
     }
   }
-  syncNavPackView();
-}
-
-// --- Navigate mode on the 3D gift pouch: the word is printed on the pouch face, swipes flip cards ---
-let navPackActive = false;
-
-function getNavPackMeta() {
-  const meta = getLesenPackMeta();
-  const item = state.deck[state.cardIdx];
-  if (!item) return meta;
-  meta.navWord = item.w || getCoreHeadword(item) || "";
-  meta.navGender = item.g === "der" || item.g === "die" || item.g === "das" ? item.g : (getVerbMeta(item).isVerb ? "Verb" : "");
-  meta.navZh = getWordDefText(item) || "";
-  meta.navEx = item.ex || "";
-  return meta;
-}
-
-function onNavPackSwipe(dir) {
-  // dir 1 = swipe left (next word), -1 = swipe right (previous word) — same semantics as card swipes
-  if (!state.deck.length || state.shadowRunning) return;
-  stopAutoShadow(); resetEchoState();
-  state.cardIdx = (state.cardIdx + dir + state.deck.length) % state.deck.length;
-  const item = state.deck[state.cardIdx];
-  if (item) { state.deckLastCardId = item.id; saveProgress(); }
-  state.revealed = false;
-  if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.updateMeta(getNavPackMeta(), dir);
-}
-
-function syncNavPackView() {
-  if (!viewPracticeEl) return;
-  const packStageBusy = Boolean(state.packMode && state.packPending && state.deck.length > 0 && !state.shadowRunning);
-  const ceremonyBusy = Boolean(state.packMode && state.inPackCeremony && state.packCardsList.length > 0 && !packStageBusy && !state.shadowRunning);
-  const wantNav = Boolean(!state.swipeJudge && state.activeTab === "practice" && state.deck.length > 0 && window.LesenPack && !state.shadowRunning && !packStageBusy && !ceremonyBusy);
-  if (wantNav) {
-    navPackActive = true;
-    viewPracticeEl.classList.add("nav-pack-view");
-    if (lesenCardAreaEl) lesenCardAreaEl.classList.add("hidden");
-    if (!(window.LesenPack && window.LesenPack.isVisible())) window.LesenPack.showNav(getNavPackMeta(), onNavPackSwipe);
-    else window.LesenPack.updateMeta(getNavPackMeta(), 0);
-    if (navPackFootEl) navPackFootEl.classList.remove("hidden");
-  } else if (navPackActive) {
-    navPackActive = false;
-    viewPracticeEl.classList.remove("nav-pack-view");
-    if (navPackFootEl) navPackFootEl.classList.add("hidden");
-    if (window.LesenPack && window.LesenPack.isVisible()) window.LesenPack.hide();
-    if (lesenCardAreaEl) lesenCardAreaEl.classList.remove("hidden");
-    renderPracticeCard(false, false);
-  }
 }
 
 function stopPackAutoPlay() {
@@ -2997,7 +2947,6 @@ function stopAutoShadow() {
   autoShadowBtn.classList.remove("running"); autoShadowBtn.textContent = "▶️";
   shadowStatusEl.classList.add("hidden");
   stopAudio();
-  syncNavPackView();
 }
 
 async function startAutoShadow() {
@@ -3007,7 +2956,6 @@ async function startAutoShadow() {
   const myRun = ++state.shadowRunId;
   autoShadowBtn.classList.add("running"); autoShadowBtn.textContent = ICONS.stop;
   shadowStatusEl.classList.remove("hidden");
-  syncNavPackView();
 
   while (state.shadowRunning && myRun === state.shadowRunId) {
     const item = state.deck[state.cardIdx];
@@ -3971,7 +3919,6 @@ if (swipeModeToggleBtn) {
     state.swipeJudge = !state.swipeJudge;
     if (state.swipeJudge) state.revealed = false;
     renderPracticeCard(false, false);
-    syncNavPackView();
     syncPracticeToggles();
     saveProgress();
     showToast(state.swipeJudge ? "🔄 Wisch = Bewerten (🔁 Noch mal / ✅ Kann ich)" : "🎁 Pack-Wisch-Modus: wischen = nächste / vorherige Karte");
@@ -4068,12 +4015,6 @@ cardPlayWordBtn.addEventListener("click", (e) => {
   lastEchoTarget = "word";
   if (lastEchoUrl) echoStatusEl.textContent = "✅ Bereit · 🔁 vergleicht Wort";
   playAudioFile(state.deck[state.cardIdx].aw, state.deck[state.cardIdx].w, e.currentTarget);
-});
-
-if (navPackPlayBtn) navPackPlayBtn.addEventListener("click", () => {
-  const item = state.deck[state.cardIdx];
-  if (!item) return;
-  playAudioFile(item.aw, item.w, navPackPlayBtn);
 });
 
 cardPlayExBtn.addEventListener("click", (e) => {
