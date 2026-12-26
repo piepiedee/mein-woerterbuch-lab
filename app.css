@@ -1136,7 +1136,7 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
 .tool-ico-btn.expand-tools-btn { font-size: 0.76rem; color: var(--muted); }
 .tool-ico-btn.active { background: var(--accent-soft); border-color: var(--accent); }
 .tool-ico-btn.running { background: var(--die); border-color: var(--die); color: #fff; }
-/* Auto-Lautlesen pause stepper in the ➡️ drawer: − value + (1–30s before next card) */
+/* Auto-Lautlesen pause stepper beside the shadow status row: − value + (1–30s before next card) */
 .gap-stepper { display: inline-flex; align-items: center; gap: 3px; }
 .gap-stepper .tool-ico-btn.gap-side { width: 26px; height: 26px; font-size: 0.82rem; font-weight: 800; }
 .gap-val { min-width: 22px; text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--ink-2); }
@@ -1941,6 +1941,8 @@ html[data-hand="right"] .pack-cta-row { justify-content: flex-end; }
 }
 
 .echo-status, .shadow-status { font-size: 0.76rem; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+/* Shadow row: status pill + auto-next pause stepper side by side (visible while ▶️ runs) */
+.shadow-row { display: flex; align-items: center; gap: 8px; }
 .card-answer { width: 100%; background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 12px; text-align: left; }
 .card-answer.slide-open {
   animation: answerSlideOpen 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;

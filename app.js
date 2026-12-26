@@ -314,6 +314,7 @@ const echoPlaySelfBtn = document.getElementById("echoPlaySelfBtn");
 const echoReplayBtn = document.getElementById("echoReplayBtn");
 const echoStatusEl = document.getElementById("echoStatus");
 const shadowStatusEl = document.getElementById("shadowStatus");
+const shadowRowEl = document.getElementById("shadowRow");
 const cardAnswerEl = document.getElementById("cardAnswer");
 const cardZhEl = document.getElementById("cardZh");
 const cardExEl = document.getElementById("cardEx");
@@ -2950,7 +2951,7 @@ function stopAutoShadow() {
   if (!state.shadowRunning) return;
   state.shadowRunning = false; state.shadowRunId++;
   autoShadowBtn.classList.remove("running"); autoShadowBtn.textContent = "▶️";
-  shadowStatusEl.classList.add("hidden");
+  shadowRowEl.classList.add("hidden");
   stopAudio();
 }
 
@@ -2960,7 +2961,7 @@ async function startAutoShadow() {
   state.shadowRunning = true;
   const myRun = ++state.shadowRunId;
   autoShadowBtn.classList.add("running"); autoShadowBtn.textContent = ICONS.stop;
-  shadowStatusEl.classList.remove("hidden");
+  shadowRowEl.classList.remove("hidden");
 
   while (state.shadowRunning && myRun === state.shadowRunId) {
     const item = state.deck[state.cardIdx];
