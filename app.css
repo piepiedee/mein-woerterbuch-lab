@@ -1136,6 +1136,10 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
 .tool-ico-btn.expand-tools-btn { font-size: 0.76rem; color: var(--muted); }
 .tool-ico-btn.active { background: var(--accent-soft); border-color: var(--accent); }
 .tool-ico-btn.running { background: var(--die); border-color: var(--die); color: #fff; }
+/* Auto-Lautlesen pause stepper in the ➡️ drawer: − value + (1–30s before next card) */
+.gap-stepper { display: inline-flex; align-items: center; gap: 3px; }
+.gap-stepper .tool-ico-btn.gap-side { width: 26px; height: 26px; font-size: 0.82rem; font-weight: 800; }
+.gap-val { min-width: 22px; text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--ink-2); }
 .deck-counter-inline { margin: 0 2px 0 3px; font-size: 0.72rem; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
 .kb-switch-group {
   pointer-events: auto;

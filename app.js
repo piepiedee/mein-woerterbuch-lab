@@ -113,7 +113,7 @@ const state = {
   spotlightItem: null,
 
   deckFilters: ["ALL"], deckUnits: ["ALL"], deckPosList: ["ALL"], deckMulti: false, deckUnitOpen: false, deckPosOpen: false,
-  deck: [], cardIdx: 0, deckLastCardId: "", revealed: false, blindMode: false, autoPlay: true, slowMode: false, excludeKnown: false, showTimeline: false, swipeJudge: true,
+  deck: [], cardIdx: 0, deckLastCardId: "", revealed: false, blindMode: false, autoPlay: true, slowMode: false, excludeKnown: false, showTimeline: false, swipeJudge: true, autoNextGap: 3,
   packMode: true, packSize: 5, packPending: true, inPackCeremony: false, packCardsList: [], packCardPos: 0,
 
   gameFilters: ["ALL"], gameUnits: ["ALL"], gamePosList: ["ALL"], gameMulti: false,
@@ -327,6 +327,9 @@ const shuffleBtn = document.getElementById("shuffleBtn");
 const excludeKnownToggleBtn = document.getElementById("excludeKnownToggle");
 const timelineToggleBtn = document.getElementById("timelineToggle");
 const swipeModeToggleBtn = document.getElementById("swipeModeToggle");
+const gapDownBtn = document.getElementById("gapDownBtn");
+const gapUpBtn = document.getElementById("gapUpBtn");
+const gapValEl = document.getElementById("gapVal");
 const autoShadowBtn = document.getElementById("autoShadowBtn");
 
 // Tab 3 & View 5 Elements
@@ -749,6 +752,7 @@ function loadProgress() {
       if (typeof p.excludeKnown === "boolean") state.excludeKnown = p.excludeKnown;
       if (typeof p.showTimeline === "boolean") state.showTimeline = p.showTimeline;
       if (typeof p.swipeJudge === "boolean") state.swipeJudge = p.swipeJudge;
+      if (typeof p.autoNextGap === "number") state.autoNextGap = Math.max(1, Math.min(30, Math.round(p.autoNextGap)));
 
       if (p.hand === "left" || p.hand === "right") state.hand = p.hand;
       if (p.fsWord) state.fsWord = p.fsWord;
@@ -810,6 +814,7 @@ function saveProgress() {
         excludeKnown: state.excludeKnown,
         showTimeline: state.showTimeline,
         swipeJudge: state.swipeJudge,
+        autoNextGap: state.autoNextGap,
         hand: state.hand,
         fsWord: state.fsWord,
         fsArt: state.fsArt,
@@ -2973,9 +2978,9 @@ async function startAutoShadow() {
       await playAudioFile(item.aex, item.ex, cardPlayExBtn);
       if (myRun !== state.shadowRunId) break;
       shadowStatusEl.textContent = "🗣️ Nachsprechen!";
-      await wait(3200);
+      await wait(state.autoNextGap * 1000);
       if (myRun !== state.shadowRunId) break;
-    } else { await wait(1600); if (myRun !== state.shadowRunId) break; }
+    } else { await wait(state.autoNextGap * 1000); if (myRun !== state.shadowRunId) break; }
     state.cardIdx = (state.cardIdx + 1) % state.deck.length;
     if (state.deck[state.cardIdx]) {
       state.deckLastCardId = state.deck[state.cardIdx].id;
@@ -3871,6 +3876,7 @@ function syncPracticeToggles() {
   if (excludeKnownToggleBtn) excludeKnownToggleBtn.classList.toggle("active", state.excludeKnown);
   if (timelineToggleBtn) timelineToggleBtn.classList.toggle("active", state.showTimeline);
   if (swipeModeToggleBtn) swipeModeToggleBtn.classList.toggle("active", state.swipeJudge);
+  syncGapStepper();
 }
 
 if (practiceToolsExpandBtn && practiceToolsMore && practiceToolsBar) {
@@ -3930,6 +3936,22 @@ autoPlayToggleBtn.addEventListener("click", () => {
   playSfx("tap"); state.autoPlay = !state.autoPlay; syncPracticeToggles(); saveProgress();
   showToast(state.autoPlay ? "⚡ Auto-Ton AN" : "⚡ Auto-Ton AUS");
 });
+
+// Auto-Lautlesen pause before the next card: −/+ stepper, 1–30s, persisted
+function syncGapStepper() { if (gapValEl) gapValEl.textContent = `${state.autoNextGap}s`; }
+if (gapDownBtn && gapUpBtn) {
+  gapDownBtn.addEventListener("click", () => {
+    if (state.autoNextGap <= 1) { showToast("⏲️ Minimum: 1s"); return; }
+    playSfx("tap"); state.autoNextGap--; syncGapStepper(); saveProgress();
+    showToast(`⏲️ Automatik-Pause: ${state.autoNextGap}s`);
+  });
+  gapUpBtn.addEventListener("click", () => {
+    if (state.autoNextGap >= 30) { showToast("⏲️ Maximum: 30s"); return; }
+    playSfx("tap"); state.autoNextGap++; syncGapStepper(); saveProgress();
+    showToast(`⏲️ Automatik-Pause: ${state.autoNextGap}s`);
+  });
+  syncGapStepper();
+}
 blindToggleBtn.addEventListener("click", () => { playSfx("tap"); state.blindMode = !state.blindMode; syncPracticeToggles(); renderPracticeCard(false); });
 shuffleBtn.addEventListener("click", () => { playSfx("tap"); buildPracticeDeck(true, true); showToast("🔀 Karten gemischt!"); });
 autoShadowBtn.addEventListener("click", () => {
