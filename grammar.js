@@ -1377,7 +1377,7 @@
     );
     const item = matches.find((entry) => entry.lvl === v.lvl) || matches[0];
     const def = item ? WB().getWordDefText(item) : "";
-    return def ? `<div class="anatomy-chip kb-verb-def">💡 ${esc(def)}</div>` : "";
+    return def ? `<div class="wc-zh kb-verb-def">${esc(def)}</div>` : "";
   }
 
   function startVerbsSprint() {
