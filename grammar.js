@@ -1365,6 +1365,21 @@
     return scored.slice(0, count).map((x) => x.p);
   }
 
+  function verbDefinitionHtml(v) {
+    if (!WB() || !Array.isArray(WB().state.vocab)) return "";
+    const rawInf = String(v.inf || "").trim().toLowerCase();
+    const normalize = (value) => String(value || "").toLowerCase().replace(/\s*\([^)]*\)/g, "").trim();
+    const exact = WB().state.vocab.filter((item) =>
+      String(item.w || "").split(",")[0].trim().toLowerCase() === rawInf
+    );
+    const matches = exact.length ? exact : WB().state.vocab.filter((item) =>
+      normalize(String(item.w || "").split(",")[0]) === normalize(rawInf)
+    );
+    const item = matches.find((entry) => entry.lvl === v.lvl) || matches[0];
+    const def = item ? WB().getWordDefText(item) : "";
+    return def ? `<div class="anatomy-chip kb-verb-def">💡 ${esc(def)}</div>` : "";
+  }
+
   function startVerbsSprint() {
     WB().pausePodcastIfRunning();
     const verbs = getFilteredVerbs();
@@ -1427,6 +1442,7 @@
               <div class="quiz-feedback">
                 <div style="font-weight:900;color:${isRight ? "var(--das)" : "var(--die)"};margin-bottom:4px;">${isRight ? "✅ Genau!" : `❌ Richtig: ${esc(v.prf)}`}</div>
                 <div style="font-size:0.88rem;font-weight:800;">${esc(v.inf)}${v.p3 ? ` (${esc(v.p3)})` : ""} · ${esc(v.prt)} · ${esc(v.prf)}</div>
+                ${verbDefinitionHtml(v)}
                 ${renderKbAudioRow(false, ICONS.speaker)}
               </div>
               <button class="next-q-btn" id="kbNextVBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
@@ -1499,6 +1515,7 @@
           fbEl.innerHTML = `
             <div class="quiz-feedback">
               <div style="font-weight:900;font-size:0.92rem;margin-bottom:4px;">${esc(v.inf)}${v.p3 ? ` (${esc(v.p3)})` : ""} · ${esc(v.prt)} · ${esc(v.prf)}</div>
+              ${verbDefinitionHtml(v)}
               ${v.sein ? `<div class="anatomy-chip">💡 Perfekt mit <strong>sein</strong> (*)</div>` : ""}
               <button type="button" class="audio-btn ico-only" id="kbVerbReplayAudio" style="margin-top:6px;"><span>🔊</span></button>
             </div>
