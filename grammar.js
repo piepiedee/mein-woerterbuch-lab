@@ -1581,8 +1581,6 @@
           <div class="quiz-prompt-box">
             <span class="kb-rule-pill">🎯 Kasus-Blitz</span>
             <div class="gender-noun-big" style="margin:6px 0;">${esc(pv.v)} + <strong>${esc(pv.p)}</strong></div>
-            ${pv.ex ? `<div class="quiz-sub-zh" style="margin-bottom:8px;">${renderSentWithOptionalTrans(pv.ex, pv.exz)}</div>` : ""}
-            <button class="audio-btn primary ico-only" id="kbPrepPlayBtn"><span class="wave-bars"><i></i><i></i><i></i></span><span>💬</span></button>
           </div>
           <div class="gender-btn-row" style="grid-template-columns:repeat(2,1fr);">
             <button class="g-sort-btn der" data-k="Akk">Akkusativ</button>
@@ -1590,9 +1588,8 @@
           </div>
           <div id="kbPrepFb"></div>
         `;
-        bindSentTrans(gameModalBody);
-        const playBtn = gameModalBody.querySelector("#kbPrepPlayBtn");
-        playBtn.addEventListener("click", () => WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`, playBtn));
+        // No pre-answer sentence/translation or 💬: both would hint the case.
+        // The sentence is shown in the feedback after answering.
 
         let answered = false;
         gameModalBody.querySelectorAll("[data-k]").forEach((btn) => {
@@ -1603,15 +1600,17 @@
             if (isRight) { score++; combo++; btn.classList.add("correct"); WB().playSfx("correct"); WB().haptic(15); }
             else { combo = 0; btn.classList.add("wrong"); WB().playSfx("wrong"); }
             markGrammarMastered(pv.id, isRight, `${pv.v} + ${pv.p}`, ICONS.link);
-            WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`, playBtn);
+            WB().playAudioFile(pv.a, pv.ex || `${pv.v} ${pv.p}`, null); // post-answer auto-play only
             const fbEl = gameModalBody.querySelector("#kbPrepFb");
             fbEl.innerHTML = `
               <div class="quiz-feedback">
                 <div style="font-weight:900;color:${isRight ? "var(--das)" : "var(--die)"};margin-bottom:4px;">${isRight ? "✅ Genau!" : `❌ Richtig: ${pv.kasus === "Akk" ? "Akkusativ" : "Dativ"}`}</div>
                 <div style="font-size:0.88rem;font-weight:800;">${esc(pv.v)} + ${esc(pv.p)} (${esc(pv.kasus)})</div>
+                ${pv.ex ? `<div class="quiz-sub-zh" style="margin-top:6px;">${renderSentWithOptionalTrans(pv.ex, pv.exz)}</div>` : ""}
               </div>
               <button class="next-q-btn" id="kbNextPrepBtn">${idx + 1 < questions.length ? ICONS.arrowRight : ICONS.party}</button>
             `;
+            bindSentTrans(fbEl);
             fbEl.querySelector("#kbNextPrepBtn").addEventListener("click", () => { idx++; renderQ(); });
           });
         });
