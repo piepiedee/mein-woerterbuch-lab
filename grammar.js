@@ -884,7 +884,7 @@
       if (item.chunks.length >= 2) modes.push("endchunk");
       const varMode = modes[Math.floor(Math.random() * modes.length)];
 
-      setModalHeader(`🔀 Satz-Umbau (${item.unitLabel})`, idx, questions.length, combo);
+      setModalHeader(`🔀 Satz-Umbau`, idx, questions.length, combo);
 
       if (varMode === "tap_mistake" && tapChallenge) {
         gameModalBody.innerHTML = `
@@ -1244,7 +1244,7 @@
       if (q.a) WB().preloadAudio(q.a);
       if (next && next.a) WB().preloadAudio(next.a);
 
-      setModalHeader(q.isDialog ? `💬 Dialog (${q.unitLabel})` : `🎯 Grammatik (${q.unitLabel})`, idx, questions.length, combo);
+      setModalHeader(q.isDialog ? `💬 Dialog` : `🎯 Grammatik`, idx, questions.length, combo);
       const sentHtml = q.isDialog
         ? `<div class="kb-dialog-bubble">🗣️ „${esc(q.q)}“</div>`
         : `<div class="cloze-sentence" id="kbClozeSent" style="margin-top:7px;">${esc(q.s).replace(/_{2,}/g, `<span class="cloze-blank">_____</span>`)}</div>`;
@@ -1392,7 +1392,7 @@
       const faces = ["prt", "aux", "part2"];
       if (v.p3 && v.p3 !== v.inf) faces.push("p3");
       const face = faces[idx % faces.length];
-      setModalHeader(`⚡ Verben (${v.lvl})`, idx, questions.length, combo);
+      setModalHeader(`⚡ Verben`, idx, questions.length, combo);
 
       if (face === "aux") {
         const barePart = stripAux(v.prf);
@@ -1574,7 +1574,7 @@
       if (next && next.a) WB().preloadAudio(next.a);
 
       const askKasus = idx % 3 === 2 && (pv.kasus === "Akk" || pv.kasus === "Dat");
-      setModalHeader(`🔗 Verben + Präp. (${pv.lvl})`, idx, questions.length, combo);
+      setModalHeader(`🔗 Verben + Präp.`, idx, questions.length, combo);
 
       if (askKasus) {
         gameModalBody.innerHTML = `
@@ -1709,7 +1709,7 @@
       if (item.a) WB().preloadAudio(item.a);
       if (next && next.a) WB().preloadAudio(next.a);
 
-      setModalHeader(`🎙️ Phonetik (${item.unitLabel})`, idx, deck.length, 0);
+      setModalHeader(`🎙️ Phonetik`, idx, deck.length, 0);
 
       gameModalBody.innerHTML = `
         <div class="quiz-prompt-box">
