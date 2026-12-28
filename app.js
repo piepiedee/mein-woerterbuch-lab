@@ -3638,12 +3638,20 @@ function syncSearchKeyboardBar() {
   // (vv.offsetTop + vv.height = exactly where the keyboard starts), so the bar sits
   // right above the keyboard no matter what window.innerHeight does on iOS (100dvh)
   // or how far the page is scrolled. No remembered baseline, nothing to miscalculate.
+  const wasKbOpen = document.body.classList.contains("kb-open");
   const navH = nav.offsetHeight || 64;
   const vvBottom = vv.offsetTop + vv.height;
   const top = Math.max(8, Math.round(vvBottom - navH - 4));
   nav.style.top = `${top}px`;
   nav.style.bottom = "auto";
   document.body.classList.add("kb-open");
+  // When the keyboard opens, iOS scrolls the document down to "reveal" the focused input,
+  // which pushes the sticky header and the first results out of the visible area. Snap the
+  // window back to the top the moment the keyboard comes up — the nav is anchored to the
+  // visual viewport, so it stays right above the keyboard regardless of window scroll.
+  // Guard: only on the closed→open transition and only if actually scrolled, so this can't
+  // loop with the vv resize/scroll events that call this function.
+  if (!wasKbOpen && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 if (window.visualViewport) {
@@ -3661,8 +3669,16 @@ searchInput.addEventListener("focus", () => {
   searchHistoryExpanded = false;
   if (!searchInput.value.trim()) renderSearchHistoryDropdown();
   syncSearchKeyboardBar();
-  setTimeout(syncSearchKeyboardBar, 120);
-  setTimeout(syncSearchKeyboardBar, 320);
+  // When the keyboard appears, iOS scrolls the document down to "reveal" the input, which
+  // pushes the frozen header and the first results above the visible area (sticky breaks with
+  // the keyboard open). Once the keyboard settles, bring the window scroll back to the top —
+  // the nav is anchored to the visual viewport, so it stays put above the keyboard.
+  const settle = () => {
+    if (document.body.classList.contains("kb-open")) window.scrollTo({ top: 0, behavior: "auto" });
+    syncSearchKeyboardBar();
+  };
+  setTimeout(settle, 150);
+  setTimeout(settle, 400);
 });
 
 searchInput.addEventListener("blur", () => {
