@@ -715,7 +715,7 @@ html[data-hand="left"] .filter-dock { align-items: flex-start; }
   position: fixed;
   bottom: 0;
   left: 50%;
-  transform: translate3d(-50%, calc(var(--kb-lift, 0px) * -1), 0);
+  transform: translate3d(-50%, 0, 0);
   width: 100%;
   max-width: 660px;
   padding: 4px 6px;
@@ -723,7 +723,7 @@ html[data-hand="left"] .filter-dock { align-items: flex-start; }
   background: transparent;
   pointer-events: none;
   z-index: var(--z-nav);
-  transition: transform 0.14s ease-out;
+  transition: top 0.14s ease-out;
 }
 body.kb-open .bottom-nav { padding-bottom: 6px; }
 body.kb-open .filter-dock { opacity: 0; pointer-events: none; }

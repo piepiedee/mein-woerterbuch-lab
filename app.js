@@ -3623,39 +3623,33 @@ if (expandSearchHistBtn) {
   });
 }
 
-let kbBaseH = 0;
 function syncSearchKeyboardBar() {
   const vv = window.visualViewport;
+  const nav = document.getElementById("bottomNav");
   const focused = document.activeElement === searchInput;
-  if (!vv) {
-    document.documentElement.style.setProperty("--kb-lift", "0px");
+  // Keyboard closed (or no visualViewport support): dock the nav back to its CSS bottom.
+  if (!vv || !focused || vv.height <= 0) {
+    nav.style.top = "";
+    nav.style.bottom = "";
     document.body.classList.remove("kb-open");
     return;
   }
-  // Keyboard height = shrink from the tallest keyboard-closed visual viewport.
-  // window.innerHeight can track the keyboard on iOS (100dvh layout), which made the
-  // old innerHeight-based formula collapse to ~0 and the bar hide behind the keyboard.
-  if (!focused) {
-    kbBaseH = vv.height;
-    document.documentElement.style.setProperty("--kb-lift", "0px");
-    document.body.classList.remove("kb-open");
-    return;
-  }
-  kbBaseH = Math.max(kbBaseH, vv.height);
-  const kbH = Math.round(kbBaseH - vv.height);
-  if (kbH > 80) {
-    document.documentElement.style.setProperty("--kb-lift", `${kbH}px`);
-    document.body.classList.add("kb-open");
-  } else {
-    document.documentElement.style.setProperty("--kb-lift", "0px");
-    document.body.classList.remove("kb-open");
-  }
+  // Keyboard open: anchor the nav's bottom edge to the bottom of the *visible* viewport
+  // (vv.offsetTop + vv.height = exactly where the keyboard starts), so the bar sits
+  // right above the keyboard no matter what window.innerHeight does on iOS (100dvh)
+  // or how far the page is scrolled. No remembered baseline, nothing to miscalculate.
+  const navH = nav.offsetHeight || 64;
+  const vvBottom = vv.offsetTop + vv.height;
+  const top = Math.max(8, Math.round(vvBottom - navH - 4));
+  nav.style.top = `${top}px`;
+  nav.style.bottom = "auto";
+  document.body.classList.add("kb-open");
 }
 
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncSearchKeyboardBar);
   window.visualViewport.addEventListener("scroll", syncSearchKeyboardBar);
-  syncSearchKeyboardBar(); // capture the keyboard-closed baseline on load
+  syncSearchKeyboardBar(); // no-op when closed, but keeps state tidy on load
 }
 
 searchInput.addEventListener("focus", () => {
@@ -3684,6 +3678,7 @@ searchInput.addEventListener("input", () => {
   hideSearchHistory();
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(() => {
+    syncSearchKeyboardBar(); // re-anchor above the keyboard on every keystroke (don't rely on vv events alone)
     scrollActiveToTop();
     renderDictionary();
   }, 90);
