@@ -866,6 +866,15 @@
     const questions = ordered.slice(0, Math.min(6, ordered.length));
     let idx = 0, score = 0, combo = 0;
 
+    function transformRuleHtml(item) {
+      const rule = String(item.rule || "");
+      const colon = rule.indexOf(":");
+      const code = colon >= 0 ? rule.slice(0, colon + 1) : rule;
+      const name = colon >= 0 ? rule.slice(colon + 1).trim() : "";
+      const unit = item.unitLabel ? `${item.unitLabel} · ` : "";
+      return `${unit}${esc(code)}${name ? `<br>${esc(name)}` : ""}`;
+    }
+
     function renderQ() {
       if (idx >= questions.length) {
         showKbFinish("kb_transform", "🔀 Satz-Umbau & Detektiv", score, questions.length, startTransformSuperDrill);
@@ -889,9 +898,9 @@
       if (varMode === "tap_mistake" && tapChallenge) {
         gameModalBody.innerHTML = `
           <div class="quiz-prompt-box">
-            <span class="kb-rule-pill">👆 Finde den Fehler · ${esc(item.rule)}</span>
-            <div class="quiz-sub-zh" style="margin:6px 0 4px;">Tippe das <strong>falsche oder verschobene Wort</strong> an:</div>
-            ${item.prompt ? `<div style="font-size:0.78rem;color:var(--muted);">${esc(item.prompt)}</div>` : ""}
+            <span class="kb-rule-pill">👆 Finde den Fehler · ${transformRuleHtml(item)}</span>
+            <div class="quiz-sub-zh" style="margin:6px 0 4px;font-size:0.78rem;">Tippe das <strong>falsche oder verschobene Wort</strong> an:</div>
+            ${item.prompt ? `<div style="font-size:0.88rem;color:var(--muted);">${esc(item.prompt)}</div>` : ""}
             <div class="tap-mistake-tray" id="kbTapTray"></div>
           </div>
           <div id="kbTrFb"></div>
@@ -948,7 +957,7 @@
         ]);
         gameModalBody.innerHTML = `
           <div class="quiz-prompt-box">
-            <span class="kb-rule-pill">🔍 Fehler-Detektiv · ${esc(item.rule)}</span>
+            <span class="kb-rule-pill">🔍 Fehler-Detektiv · ${transformRuleHtml(item)}</span>
             <div class="quiz-sub-zh" style="margin:6px 0 4px;">Welcher Satz ist grammatisch <strong>richtig</strong>?</div>
             ${item.prompt ? `<div style="font-size:0.78rem;color:var(--muted);">${esc(item.prompt)}</div>` : ""}
           </div>
@@ -1006,7 +1015,7 @@
 
         gameModalBody.innerHTML = `
           <div class="quiz-prompt-box">
-            <span class="kb-rule-pill">⚡ Satz-Finish · ${esc(item.rule)}</span>
+            <span class="kb-rule-pill">⚡ Satz-Finish · ${transformRuleHtml(item)}</span>
             ${item.prompt ? `<div style="font-size:0.78rem;color:var(--muted);margin:5px 0;">${esc(item.prompt)}</div>` : ""}
             <div class="cloze-sentence">${esc(stemFront)} <span class="cloze-blank">_____</span></div>
           </div>
@@ -1058,7 +1067,7 @@
 
       gameModalBody.innerHTML = `
         <div class="quiz-prompt-box" style="padding:12px;">
-          <span class="kb-rule-pill">🔀 Satz-Umbau · ${esc(item.rule)}</span>
+          <span class="kb-rule-pill">🔀 Satz-Umbau · ${transformRuleHtml(item)}</span>
           ${item.prompt ? `<div style="font-size:0.84rem;color:var(--ink-2);margin:6px 0 4px;font-weight:700;">${esc(item.prompt)}</div>` : ""}
           ${item.prefix ? `<div class="kb-prefix-box">${esc(item.prefix)} …</div>` : ""}
         </div>
