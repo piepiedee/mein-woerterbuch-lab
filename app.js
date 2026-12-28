@@ -386,7 +386,9 @@ function updateSafariDocScroll() {
 }
 
 function scrollActiveToTop() {
-  window.scrollTo({ top: 0, behavior: "auto" });
+  // While the keyboard is open, scrolling the window re-anchors the visual viewport on mobile
+  // and makes the fixed search bar jump under the keyboard — only reset the inner scroller.
+  if (!document.body.classList.contains("kb-open")) window.scrollTo({ top: 0, behavior: "auto" });
   const activeView = document.getElementById(`view-${state.activeTab}`);
   if (activeView) {
     const scroller = activeView.querySelector(".tab-scroll") || activeView;
@@ -3624,19 +3626,17 @@ if (expandSearchHistBtn) {
 function syncSearchKeyboardBar() {
   const vv = window.visualViewport;
   const focused = document.activeElement === searchInput;
-  if (!vv || !focused) {
+  // Keyboard is "present" whenever the visual viewport shrank, regardless of scroll offset —
+  // offset-sensitive math alone would drop the lift mid-typing and let the bar hide behind the keyboard.
+  const kbVisible = vv && focused && window.innerHeight - vv.height > 80;
+  if (!kbVisible) {
     document.documentElement.style.setProperty("--kb-lift", "0px");
     document.body.classList.remove("kb-open");
     return;
   }
-  const kbH = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
-  if (kbH > 80) {
-    document.documentElement.style.setProperty("--kb-lift", `${kbH}px`);
-    document.body.classList.add("kb-open");
-  } else {
-    document.documentElement.style.setProperty("--kb-lift", "0px");
-    document.body.classList.remove("kb-open");
-  }
+  const kbH = Math.max(80, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+  document.documentElement.style.setProperty("--kb-lift", `${kbH}px`);
+  document.body.classList.add("kb-open");
 }
 
 if (window.visualViewport) {
