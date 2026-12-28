@@ -868,11 +868,13 @@
 
     function transformRuleHtml(item) {
       const rule = String(item.rule || "");
-      const colon = rule.indexOf(":");
-      const code = colon >= 0 ? rule.slice(0, colon + 1) : rule;
-      const name = colon >= 0 ? rule.slice(colon + 1).trim() : "";
-      const unit = item.unitLabel ? `${item.unitLabel} · ` : "";
-      return `${unit}${esc(code)}${name ? `<br>${esc(name)}` : ""}`;
+      const unit = item.unitLabel || "";
+      // Mined CSV rules already embed their own 📓 lvl unit tag — don't prepend a duplicate.
+      const body = unit && rule.includes(unit) ? rule : (unit ? `${unit} · ${rule}` : rule);
+      const colon = body.indexOf(":");
+      const code = colon >= 0 ? body.slice(0, colon + 1) : body;
+      const name = colon >= 0 ? body.slice(colon + 1).trim() : "";
+      return `${esc(code)}${name ? `<br>${esc(name)}` : ""}`;
     }
 
     function renderQ() {
