@@ -3623,25 +3623,39 @@ if (expandSearchHistBtn) {
   });
 }
 
+let kbBaseH = 0;
 function syncSearchKeyboardBar() {
   const vv = window.visualViewport;
   const focused = document.activeElement === searchInput;
-  // Keyboard is "present" whenever the visual viewport shrank, regardless of scroll offset —
-  // offset-sensitive math alone would drop the lift mid-typing and let the bar hide behind the keyboard.
-  const kbVisible = vv && focused && window.innerHeight - vv.height > 80;
-  if (!kbVisible) {
+  if (!vv) {
     document.documentElement.style.setProperty("--kb-lift", "0px");
     document.body.classList.remove("kb-open");
     return;
   }
-  const kbH = Math.max(80, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
-  document.documentElement.style.setProperty("--kb-lift", `${kbH}px`);
-  document.body.classList.add("kb-open");
+  // Keyboard height = shrink from the tallest keyboard-closed visual viewport.
+  // window.innerHeight can track the keyboard on iOS (100dvh layout), which made the
+  // old innerHeight-based formula collapse to ~0 and the bar hide behind the keyboard.
+  if (!focused) {
+    kbBaseH = vv.height;
+    document.documentElement.style.setProperty("--kb-lift", "0px");
+    document.body.classList.remove("kb-open");
+    return;
+  }
+  kbBaseH = Math.max(kbBaseH, vv.height);
+  const kbH = Math.round(kbBaseH - vv.height);
+  if (kbH > 80) {
+    document.documentElement.style.setProperty("--kb-lift", `${kbH}px`);
+    document.body.classList.add("kb-open");
+  } else {
+    document.documentElement.style.setProperty("--kb-lift", "0px");
+    document.body.classList.remove("kb-open");
+  }
 }
 
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncSearchKeyboardBar);
   window.visualViewport.addEventListener("scroll", syncSearchKeyboardBar);
+  syncSearchKeyboardBar(); // capture the keyboard-closed baseline on load
 }
 
 searchInput.addEventListener("focus", () => {
