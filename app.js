@@ -331,6 +331,8 @@ const swipeModeToggleBtn = document.getElementById("swipeModeToggle");
 const gapDownBtn = document.getElementById("gapDownBtn");
 const gapUpBtn = document.getElementById("gapUpBtn");
 const gapValEl = document.getElementById("gapVal");
+const gapToggleBtn = document.getElementById("gapToggleBtn");
+const gapStepperEl = document.getElementById("gapStepper");
 const autoShadowBtn = document.getElementById("autoShadowBtn");
 
 // Tab 3 & View 5 Elements
@@ -3977,6 +3979,14 @@ if (gapDownBtn && gapUpBtn) {
     showToast(`⏲️ Automatik-Pause: ${state.autoNextGap}s`);
   });
   syncGapStepper();
+}
+// ⏲️ stepper starts collapsed to an emoji; tap to reveal − / value / +
+if (gapToggleBtn && gapStepperEl) {
+  gapToggleBtn.addEventListener("click", () => {
+    const collapsed = gapStepperEl.classList.toggle("gap-collapsed");
+    gapToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+    playSfx("tap");
+  });
 }
 blindToggleBtn.addEventListener("click", () => { playSfx("tap"); state.blindMode = !state.blindMode; syncPracticeToggles(); renderPracticeCard(false); });
 shuffleBtn.addEventListener("click", () => { playSfx("tap"); buildPracticeDeck(true, true); showToast("🔀 Karten gemischt!"); });

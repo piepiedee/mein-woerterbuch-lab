@@ -1140,6 +1140,10 @@ html[data-hand="left"] .practice-dock-row { flex-direction: row-reverse; }
 .gap-stepper { display: inline-flex; align-items: center; gap: 3px; }
 .gap-stepper .tool-ico-btn.gap-side { width: 26px; height: 26px; font-size: 0.82rem; font-weight: 800; }
 .gap-val { min-width: 22px; text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--ink-2); }
+/* stepper starts collapsed to a ⏲️ emoji; tap reveals − / value / + */
+.gap-controls { display: inline-flex; align-items: center; gap: 3px; }
+.gap-stepper.gap-collapsed .gap-controls { display: none; }
+.gap-stepper .tool-ico-btn.gap-toggle { width: 26px; height: 26px; font-size: 0.82rem; }
 .deck-counter-inline { margin: 0 2px 0 3px; font-size: 0.72rem; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
 .kb-switch-group {
   pointer-events: auto;

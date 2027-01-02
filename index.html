@@ -272,10 +272,13 @@
               <div class="echo-status hidden" id="echoStatus"></div>
               <div class="shadow-row hidden" id="shadowRow">
                 <div class="shadow-status" id="shadowStatus">🎙️</div>
-                <div class="gap-stepper" id="gapStepper" title="Pause vor der nächsten Karte (Auto-Lautlesen)">
-                  <button type="button" class="tool-ico-btn gap-side" id="gapDownBtn" aria-label="Pause verkürzen">−</button>
-                  <span class="gap-val" id="gapVal">3s</span>
-                  <button type="button" class="tool-ico-btn gap-side" id="gapUpBtn" aria-label="Pause verlängern">+</button>
+                <div class="gap-stepper gap-collapsed" id="gapStepper" title="Pause vor der nächsten Karte (Auto-Lautlesen)">
+                  <button type="button" class="tool-ico-btn gap-toggle" id="gapToggleBtn" aria-label="Pause-Stepper auf/zu" aria-expanded="false">⏲️</button>
+                  <span class="gap-controls">
+                    <button type="button" class="tool-ico-btn gap-side" id="gapDownBtn" aria-label="Pause verkürzen">−</button>
+                    <span class="gap-val" id="gapVal">3s</span>
+                    <button type="button" class="tool-ico-btn gap-side" id="gapUpBtn" aria-label="Pause verlängern">+</button>
+                  </span>
                 </div>
               </div>
             </div>
